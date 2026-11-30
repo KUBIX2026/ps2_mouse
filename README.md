@@ -314,7 +314,12 @@ En este proyecto, el sistema debe:
 
 ### Diagrama de bloques para Escritura del mouse
 
-<img  src="Diagramas/DiagramadebloquesESCRITURA.drawio.png" width="700"
+<img  src="Diagramas/DiagramadebloquesESCRITURA.drawio.png" width="600"
+/>
+
+### Diagrama de bloques para Lectura del mouse
+
+<img  src="Diagramas/DiagramadeBloquesLectura.drawio.png" width="600"
 />
 
 ## Salida adaptada a un Control de videojuegos de NES
