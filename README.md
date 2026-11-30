@@ -284,45 +284,57 @@ Es un modo utilizado principalmente para comprobar la comunicación entre el mou
 | `0x00` | Mouse PS/2 estándar | 
 | `0x03` | IntelliMouse | 
 
-
-
-##  Aplicación en el proyecto
-
-En este proyecto, el sistema debe:
-
-1. Inicializar la interfaz PS/2.
-2. Esperar la respuesta de inicialización del mouse.
-3. Detectar el paquete de datos.
-4. Recibir los cuatro bytes del paquete.
-5. Verificar los bits de control.
-6. Extraer los valores de X, Y y Z.
-7. Detectar el estado de los botones.
-8. Convertir estos datos como entradas para la consola.
-
-## Diagrama de flujo del raton
-### Diagrama para set-up del raton
-
-<img src="imagenes/setupAN.png" width="1000" alt="Conexiones del dispositivo ps/2">
-
 ### Diagrama para Respuestas del mouse
 
-<img src="imagenes/error.png" width="700" alt="Conexiones del dispositivo ps/2">
+Hay un procedimiento de verificación ante las confirmaciones del mouse despues de cada comando.
 
-### Diagrama para Lectura del mouse
+<img src="imagenes/error.png" width="400" alt="Conexiones del dispositivo ps/2">
 
-<img width="1092" height="8036" alt="Diagrama para lectura de mouse" src="https://github.com/user-attachments/assets/5152cc38-053b-48b9-89a2-76f3e9c9707a" />
 
-### Diagrama de bloques para Escritura del mouse
+##  Diseño del controlador para el proyecto
 
-<img  src="Diagramas/DiagramadeBloquesEscritura.drawio.png" width="600"
-/>
+En este proyecto, el sistema debe realizar:
 
-### Diagrama de bloques para Lectura del mouse
+1. Inicializar la interfaz PS/2 en modo IntelliMouse.
+2. Capacidad de enviar comandos al dispositivo (mouse).
+3. Recibir los cuatro bytes del paquete.
+4. Extraer los valores de X, Y y Z.
+5. Convertir estos datos como entradas para la consola.
 
-<img  src="Diagramas/DiagramadeBloquesLectura.drawio.png" width="600"
-/>
+#### Consideraciones generales
 
-## Salida adaptada a un Control de videojuegos de NES
+Para el procedimiento de este proyecto, se llevara a cabo el diseño de un sistema mas simplificado, a comparacion de las planteacion inicial del controlador ps/2.
+
+##### Verificaciones en setup y recepcion/envio
+
+El ambiente donde se va a aplicar este controlador, es un lugar muy poco propenso a ruido de señal y errores varios, en lo que se decide principalmente recortar todos los procesos de confirmacion del mouse, en lo que se decide llevar el set-up sin verificacion alguna, teniendo la seguridad de que no habra algun problema en ese mismo procedimiento. Esto incluye tambien las verificaciones de paridad.
+
+El unico metodo que se va a establecer ante algun error en el sistema sera el reset, el cual conllevara a un reinicio total de todo el procedimiento, partiendo nuevamente desde el setup.
+
+
+##### Ajustes del dispositivo
+
+No se haran ajustes de escala ni muestreo al dispositivo, entonces tampoco sera contemplado en el proceso de setup.
+
+#### Planteamiento General
+
+El controlador conllevara principalmente 3 bloques, los cuales son:
+
+* RECEPCION O LECTURA (RX)
+* TRANSMISION O ESCRITURA (TX)
+* CONVERTIDOR MOUSE A NES (MOStoNES)
+
+Donde se busca enviar desde un bloque de memoria de forma secuencial los comandos al bloque (TX), el cual al activarse realizara su respectivo envio al mouse. Despues sel set-up inicial, se activara de forma perpetua la recepcion de datos (RX), la cual debera llevar un proceso secuencial donde se deben leer los 4 bytes, los cuales seran convertidos a nuestra salida.
+
+#### Sobre la conversion de MOUSE a NES
+
+Para la conversion de los datos, se opto por basarse en los signos de los movimientos X Y Z, junto al estado de los dos botones, esto para tener una salida directa sin necesidad de calculos para determinar que accion se esta ejerciendo.
+
+Una consideracion a tomar a partir del planteamiento anterior, fue la necesidad de determinar un estado donde no se realiza ningun input, aspecto el cual viene ligado a la sensibilidad de los mismos inputs, donde se opto por realizar un calculo independiente en X, Y, y Z, en el cual se debe pasar un cierto rango de desplazamiento para que el valor sea contado como un input, una solucion eficaz ante el problema de la sensibilidad del mouse, el cual detecta movimientos excesivamente pequeños, ademas de complementar el proceso de conversion planteado anteriormente.
+
+Este proceso es la justificacion del por que se realiza un bloque de MOStoNES independiente a RX y TX.
+
+#### Salida adaptada a un Control NES, basada en el OUTPUT del MOUSE
 
 <table>
   <thead>
@@ -364,6 +376,42 @@ En este proyecto, el sistema debe:
   </tbody>
 </table>
 ---
+
+
+
+## Diagrama de flujo del raton
+
+### Funcionamiento General del controlador PS/2 para el mouse.
+
+<img src="imagenes/ps2.svg" width="600" alt="Funcionamiento del setup del raton en el proyecto">
+
+### Funcionamiento del setup del mouse PS/2.
+
+
+
+<img src="imagenes/setup.svg" width="150" alt="Funcionamiento del setup del raton en el proyecto">
+<img src="imagenes/ps2.svg" width="600" alt="Funcionamiento del setup del raton en el proyecto">
+
+### Diagramas para Lectura de datos del mouse
+
+
+<img src="imagenes/flujolectura.svg" width="400" alt="Funcionamiento de la lectura de datos en el proyecto">
+<img src="imagenes/lectura.svg" width="600" alt="Bloques del controlador de la lectura de datos">
+
+### Diagramas para envio de datos al mouse
+
+<img src="imagenes/flujoescritura.svg" width="400" alt="Funcionamiento de la escritura de datos en el proyecto">
+<img src="imagenes/escritura.svg" width="600" alt="Bloques del controlador de la escritura de datos">
+
+### Diagramas para conversion de datos a salida de NES
+
+<img src="imagenes/flujoMOStoNES.svg" width="400" alt="Funcionamiento de la escritura de datos en el proyecto">
+<img src="imagenes/MOStoNES.svg" width="600" alt="Bloques del controlador de la escritura de datos">
+
+### Periferico para el procesador 
+
+El rango de memoria asignado para este dispositivo es `0x440000 - 0x44FFFF`.
+
 
 
 
