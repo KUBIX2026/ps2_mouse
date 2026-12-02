@@ -12,31 +12,43 @@
 - [Funcionamiento en Mouse](#funcionamiento-en-mouse)
 - [Detalles del Microsoft IntelliMouse](#detalles-del-microsoft-intellimouse)
 - [Interpretación de los datos](#interpretación-de-los-datos)
-- [Secuencia de inicialización del mouse PS/2 Microsoft IntelliMouse](#secuencia-de-inicialización-del-mouse-ps2-microsoft-intellimouse)
-  - [Descripción de la secuencia](#descripción-de-la-secuencia)
+
+<details>
+<summary>Secuencia de inicialización del mouse PS/2 Microsoft IntelliMouse</summary>
+
+- [Descripción de la secuencia](#descripción-de-la-secuencia)
+
+</details>
+
 - [Conexiones físicas del dispositivo](#conexiones-fisicas-del-dispositivo)
-- [Modos de operación](#modos-de-operación)
-  - [Reset Mode](#reset-mode)
-  - [Remote Mode](#remote-mode)
-  - [Stream Mode](#stream-mode)
-  - [Wrap Mode](#wrap-mode)
+
+<details>
+<summary>Modos de operación</summary>
+
+- [Reset Mode](#reset-mode)
+- [Remote Mode](#remote-mode)
+- [Stream Mode](#stream-mode)
+- [Wrap Mode](#wrap-mode)
+
+</details>
+
 - [Comandos principales para el host](#comandos-principales-para-el-host)
 - [Códigos principales del Mouse](#códigos-principales-del-mouse)
-  - [Diagrama para Respuestas del mouse](#diagrama-para-respuestas-del-mouse)
 - [Diseño del controlador para el proyecto](#diseño-del-controlador-para-el-proyecto)
-  - [Consideraciones generales](#consideraciones-generales)
-    - [Verificaciones en setup y recepción/envío](#verificaciones-en-setup-y-recepciónenvio)
-    - [Ajustes del dispositivo](#ajustes-del-dispositivo)
-  - [Planteamiento General](#planteamiento-general)
-  - [Sobre la conversión de MOUSE a NES](#sobre-la-conversion-de-mouse-a-nes)
-  - [Salida adaptada a un Control NES, basada en el OUTPUT del MOUSE](#salida-adaptada-a-un-control-nes-basada-en-el-output-del-mouse)
+
+<details>
+<summary>Diagramas del controlador</summary>
+
 - [Diagrama de flujo del ratón](#diagrama-de-flujo-del-raton)
-  - [Funcionamiento General del controlador PS/2 para el mouse](#funcionamiento-general-del-controlador-ps2-para-el-mouse)
-  - [Funcionamiento del setup del mouse PS/2](#funcionamiento-del-setup-del-mouse-ps2)
-  - [Diagramas para Lectura de datos del mouse](#diagramas-para-lectura-de-datos-del-mouse)
-  - [Diagramas para envío de datos al mouse](#diagramas-para-envio-de-datos-al-mouse)
-  - [Diagramas para conversión de datos a salida de NES](#diagramas-para-conversion-de-datos-a-salida-de-nes)
-  - [Periférico para el procesador](#periferico-para-el-procesador)
+- [Funcionamiento General](#funcionamiento-general-del-controlador-ps2-para-el-mouse)
+- [Setup del mouse](#funcionamiento-del-setup-del-mouse-ps2)
+- [Lectura de datos](#diagramas-para-lectura-de-datos-del-mouse)
+- [Envío de datos](#diagramas-para-envio-de-datos-al-mouse)
+- [Conversión a NES](#diagramas-para-conversion-de-datos-a-salida-de-nes)
+- [Periférico para el procesador](#periferico-para-el-procesador)
+
+</details>
+
 - [Referencias](#referencias)
 - [Integrantes](#integrantes)
 
