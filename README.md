@@ -4,6 +4,8 @@
 
 ## Índice
 
+## Índice
+
 - [Descripción](#descripción)
 - [Control de la consola](#control-de-la-consola)
 - [Conexiones](#conexiones)
@@ -20,16 +22,23 @@
   - [Wrap Mode](#wrap-mode)
 - [Comandos principales para el host](#comandos-principales-para-el-host)
 - [Códigos principales del Mouse](#códigos-principales-del-mouse)
-- [Aplicación en el proyecto](#aplicación-en-el-proyecto)
-- [Diagrama de flujo del ratón](#diagrama-de-flujo-del-raton)
-  - [Diagrama para set-up del ratón](#diagrama-para-set-up-del-raton)
   - [Diagrama para Respuestas del mouse](#diagrama-para-respuestas-del-mouse)
-  - [Diagrama para Lectura del mouse](#diagrama-para-lectura-del-mouse)
-  - [Diagrama de bloques para Escritura del mouse](#diagrama-de-bloques-para-escritura-del-mouse)
-- [Salida adaptada a un Control de videojuegos de NES](#salida-adaptada-a-un-control-de-videojuegos-de-nes)
+- [Diseño del controlador para el proyecto](#diseño-del-controlador-para-el-proyecto)
+  - [Consideraciones generales](#consideraciones-generales)
+    - [Verificaciones en setup y recepción/envío](#verificaciones-en-setup-y-recepciónenvio)
+    - [Ajustes del dispositivo](#ajustes-del-dispositivo)
+  - [Planteamiento General](#planteamiento-general)
+  - [Sobre la conversión de MOUSE a NES](#sobre-la-conversion-de-mouse-a-nes)
+  - [Salida adaptada a un Control NES, basada en el OUTPUT del MOUSE](#salida-adaptada-a-un-control-nes-basada-en-el-output-del-mouse)
+- [Diagrama de flujo del ratón](#diagrama-de-flujo-del-raton)
+  - [Funcionamiento General del controlador PS/2 para el mouse](#funcionamiento-general-del-controlador-ps2-para-el-mouse)
+  - [Funcionamiento del setup del mouse PS/2](#funcionamiento-del-setup-del-mouse-ps2)
+  - [Diagramas para Lectura de datos del mouse](#diagramas-para-lectura-de-datos-del-mouse)
+  - [Diagramas para envío de datos al mouse](#diagramas-para-envio-de-datos-al-mouse)
+  - [Diagramas para conversión de datos a salida de NES](#diagramas-para-conversion-de-datos-a-salida-de-nes)
+  - [Periférico para el procesador](#periferico-para-el-procesador)
 - [Referencias](#referencias)
 - [Integrantes](#integrantes)
-
 
 ##  Descripción
 
