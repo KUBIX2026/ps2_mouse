@@ -389,8 +389,8 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
       <td>X sign bit</td>
       <td>Y sign bit</td>
       <td>~Y sign bit</td>
-      <td>~Z sign bit</td>
       <td>Z sign bit</td>
+      <td>~Z sign bit</td>
       <td>Right Btn</td>
       <td>Left Btn</td>
     </tr>
