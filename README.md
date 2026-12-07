@@ -385,10 +385,10 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
     </tr>
     <tr>
       <td><b>OUT</b></td>
-      <td>~Y sign bit</td>
-      <td>Y sign bit</td>
-      <td>X sign bit</td>
       <td>~X sign bit</td>
+      <td>X sign bit</td>
+      <td>Y sign bit</td>
+      <td>~Y sign bit</td>
       <td>~Z sign bit</td>
       <td>Z sign bit</td>
       <td>Right Btn</td>
