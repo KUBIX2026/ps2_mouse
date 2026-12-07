@@ -427,7 +427,7 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
 ### Diagramas para conversion de datos a salida de NES
 
 <img src="imagenes/flujoMOStoNES.svg" width="400" alt="Funcionamiento de la escritura de datos en el proyecto">
-<img src="imagenes/MOStoNES.svg" width="600" alt="Bloques del controlador de la escritura de datos">
+<img src="Diagramas/DiagramadeBloquesMOStoNES.drawio.svg" width="600" alt="Bloques del controlador de la escritura de datos">
 
 ### Periferico para el procesador 
 
