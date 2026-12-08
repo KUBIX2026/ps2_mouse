@@ -663,11 +663,12 @@ endmodule
 
 // Fuente: TOP/MOSTONES/MOStoNES.v
 // Interconexion exclusiva de los siete bloques del diagrama mouse_MOStoNES.
-module mouse_MOStoNES(clk, rst_n, init, valid, frame, done, OUT);
+module mouse_MOStoNES(clk, rst_n, init, valid, frame, basic_mouse, done, OUT);
 
     parameter integer UMBRAL_XY = 230;
     parameter integer UMBRAL_Z = 0;
 
+    input basic_mouse;
     input clk;
     input rst_n;
     input init;
@@ -684,7 +685,7 @@ module mouse_MOStoNES(clk, rst_n, init, valid, frame, done, OUT);
         .y(y), .z(z), .ld1(ld1), .ld2(ld2), .ld3(ld3), .ld4(ld4), .inc(inc), .rst_count(rst_count),
         .done(done) );
     mouse_mtn_count Count ( .clk(clk), .rst(rst_count), .inc(inc), .q(cuenta) );
-    mouse_mtn_comp Comp ( .q(cuenta), .c(c) );
+    assign c = cuenta == (basic_mouse ? 3 : 4);
     mouse_mtn_comp_xy #(.UMBRAL(UMBRAL_XY)) CompXY ( .b(b), .aux(aux), .x(x), .y(y) );
     mouse_mtn_comp_z #(.UMBRAL(UMBRAL_Z)) CompZ ( .b(b[3:0]), .z(z) );
     mouse_mtn_aux AUX ( .clk(clk), .rst_n(rst_n), .ld1(ld1), .signos(b[5:4]), .aux(aux) );
@@ -711,8 +712,8 @@ module mouse_mtn_comp_xy #(parameter integer UMBRAL=230)(input [7:0] b,input [1:
  wire [8:0] dx={aux[0],b}, dy={aux[1],b};
  wire [8:0] mag_x=aux[0] ? (~dx + 9'd1) : dx;
  wire [8:0] mag_y=aux[1] ? (~dy + 9'd1) : dy;
- assign x = ({mag_x} > 80);
- assign y = ({mag_y} > 80);
+ assign x = ({mag_x} > 50);
+ assign y = ({mag_y} > 50);
 endmodule
 
 
@@ -839,7 +840,9 @@ module mouse_TOP(clk, rst_n, PS2_INIT, PS2_CLK, PS2_DATA, PS2_DONE, OUT);
     wire clk_low, data_low, mos_init, mos_done, mos_valid;
     assign PS2_CLK = clk_low ? 1'b0 : 1'bz;
     assign PS2_DATA = data_low ? 1'b0 : 1'bz;
-    mouse_control #(.CLK_MHZ(CLK_MHZ)) CTRL ( .clk(clk), .rst_n(rst_n), .ps2_init(PS2_INIT), .rx_done(RX_DONE),
+    wire basic_mouse, restart;
+    wire link_resetn = rst_n && !restart;
+    mouse_control #(.CLK_MHZ(CLK_MHZ)) CTRL ( .clk(clk), .rst_n(link_resetn), .ps2_init(PS2_INIT), .rx_done(RX_DONE), .frame(frame), .basic_mouse(basic_mouse), .restart(restart),
         .tx_done(TX_DONE), .z(Z), .id_query(ID_QUERY), .mos_done(mos_done), .ps2_done(PS2_DONE), .rx_init(RX_INIT),
         .tx_init(TX_INIT), .inc(INC), .rst(RST), .mos_init(mos_init), .mos_valid(mos_valid),
         .comp_done(comp_done), .count_done(count_done), .clear_done(clear_done) );
@@ -849,12 +852,12 @@ module mouse_TOP(clk, rst_n, PS2_INIT, PS2_CLK, PS2_DATA, PS2_DONE, OUT);
     mouse_contador #(.W(5)) Count_DONE ( .clk(clk), .inc(count_done), .rst(clear_done), .q(cuenta_done) );
     mouse_comparador #(.W(5),.K(29)) Comp_DONE ( .a(cuenta_done), .eq(comp_done) );
     mouse_CMD_MEM MEM ( .sel(cuenta), .cmd(cmd) );
-    mouse_escritura #(.CLK_MHZ(CLK_MHZ)) ESCRITURA ( .clk(clk), .rst_n(rst_n), .tx_init(TX_INIT), .cmd(cmd),
+    mouse_escritura #(.CLK_MHZ(CLK_MHZ)) ESCRITURA ( .clk(clk), .rst_n(link_resetn), .tx_init(TX_INIT), .cmd(cmd),
         .clk_in(PS2_CLK), .data_in(PS2_DATA), .tx_done(TX_DONE), .clk_low(clk_low), .data_low(data_low) );
-    mouse_lectura LECTURA ( .clk(clk), .rst_n(rst_n), .rx_init(RX_INIT), .ps2_clk(PS2_CLK), .data(PS2_DATA),
+    mouse_lectura LECTURA ( .clk(clk), .rst_n(link_resetn), .rx_init(RX_INIT), .ps2_clk(PS2_CLK), .data(PS2_DATA),
         .rx_done(RX_DONE), .out(frame) );
-    mouse_MOStoNES #(.UMBRAL_XY(UMBRAL_XY),.UMBRAL_Z(UMBRAL_Z)) MOSTONES ( .clk(clk), .rst_n(rst_n),
-        .init(mos_init), .valid(mos_valid), .frame(frame), .done(mos_done), .OUT(OUT) );
+    mouse_MOStoNES #(.UMBRAL_XY(UMBRAL_XY),.UMBRAL_Z(UMBRAL_Z)) MOSTONES ( .clk(clk), .rst_n(link_resetn),
+        .basic_mouse(basic_mouse), .init(mos_init), .valid(mos_valid), .frame(frame), .done(mos_done), .OUT(OUT) );
 endmodule
 
 
@@ -886,7 +889,7 @@ endmodule
 // Secuencia fija: se consumen las respuestas sin examinar su contenido.
 module mouse_control(clk, rst_n, ps2_init, rx_done, tx_done, z, id_query, mos_done,
                ps2_done, rx_init, tx_init, inc, rst, mos_init, mos_valid,
-               comp_done, count_done, clear_done);
+               comp_done, count_done, clear_done, frame, basic_mouse, restart);
 
     parameter CLK_MHZ = 50;
 
@@ -947,6 +950,39 @@ module mouse_control(clk, rst_n, ps2_init, rx_done, tx_done, z, id_query, mos_do
     // Se cuentan los estados 0..29: exactamente 30 ciclos altos.
     assign count_done = rst_n && (state == DONE) && !comp_done;
     assign clear_done = !rst_n || (state != DONE) || comp_done;
+
+    input [10:0] frame;
+    output reg basic_mouse;
+    output reg restart;
+    wire frame_ok = !frame[0] && frame[10] && (^frame[9:1]);
+    wire [7:0] payload = frame[8:1];
+    reg [2:0] packet_index;
+    reg [26:0] wait_cycles;
+    // BAT puede tardar cientos de ms. En reposo el mouse no envia paquetes.
+    wire waiting = state == TXW || state == ACKW || state == BATW ||
+                   state == IDW || (state == RXW && packet_index != 0);
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            restart <= 0;
+            basic_mouse <= 0;
+            packet_index <= 0;
+            wait_cycles <= 0;
+        end else begin
+            wait_cycles <= waiting ? wait_cycles + 1'b1 : 0;
+            restart <= waiting && wait_cycles >= CLK_MHZ * 1000000;
+            if (state == START) packet_index <= 0;
+            if (state == CAP) packet_index <= packet_index + 1'b1;
+            if (rx_done) begin
+                if (!frame_ok || (state == ACKW && payload != 8'hfa) ||
+                    (state == BATW && payload != 8'haa) ||
+                    (state == IDW && first_cmd && payload != 0) ||
+                    (state == IDW && !first_cmd && payload != 0 && payload != 3) ||
+                    (state == RXW && packet_index == 0 && !payload[3]))
+                    restart <= 1;
+                if (state == IDW && !first_cmd) basic_mouse <= payload == 0;
+            end
+        end
+    end
 
     // Transiciones entre estados.
     always @(posedge clk) begin

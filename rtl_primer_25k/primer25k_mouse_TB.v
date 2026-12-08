@@ -109,7 +109,7 @@ module primer25k_mouse_TB;
  begin
   before_count=reports; before_pulses=pulses;
   // El mouse transmite por iniciativa propia. No hay EB ni ACK de paquete.
-  dev_send(status); dev_send(dx); dev_send(dy); dev_send(wheel);
+  dev_send(status); dev_send(dx); dev_send(dy); if (!$test$plusargs("BASIC")) dev_send(wheel);
   #10000;
   if(last_out!==expected || reports!=before_count+1 || pulses!=before_pulses+1)
     $fatal(1,"OUT=%h esperado=%h reports=%d",last_out,expected,reports);
@@ -129,7 +129,7 @@ module primer25k_mouse_TB;
    dev_recv(cmd); if(cmd!==seq[k]) $fatal(1,"CMD=%h esperado=%h",cmd,seq[k]);
    #100000; dev_send(8'hFA);
    if(k==0) begin #500000; dev_send(8'hAA); dev_send(8'h00); end
-   if(k==7) dev_send(8'h03); // F2: identificador adicional tras ACK.
+   if(k==7) dev_send($test$plusargs("BASIC") ? 8'h00 : 8'h03); // F2: identificador adicional tras ACK.
   end
   streaming=1;
   $display("PASS SETUP: FF F3 C8 F3 64 F3 50 F2 F4");
@@ -152,6 +152,11 @@ module primer25k_mouse_TB;
   seq[3]=8'hF3; seq[4]=8'h64; seq[5]=8'hF3;
   seq[6]=8'h50; seq[7]=8'hF2; seq[8]=8'hF4;
   #1000; rst_n=1;
+  if ($test$plusargs("BAD_ACK")) begin
+    dev_recv(cmd);
+    if (cmd !== 8'hff) $fatal(1,"Primer comando");
+    #100000; dev_send(8'h08); // Residuo de movimiento al reiniciar el host.
+  end
   setup;
   // El protocolo completo se cubre en TOP_TB; aqui se verifica CPU + C + UART.
   packet(8'h09,8'd0,8'd0,8'd0,8'h01);

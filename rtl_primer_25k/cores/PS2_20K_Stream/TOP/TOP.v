@@ -22,7 +22,9 @@ module TOP(clk, rst_n, PS2_INIT, PS2_CLK, PS2_DATA, PS2_DONE, OUT);
     wire clk_low, data_low, mos_init, mos_done, mos_valid;
     assign PS2_CLK = clk_low ? 1'b0 : 1'bz;
     assign PS2_DATA = data_low ? 1'b0 : 1'bz;
-    control #(.CLK_MHZ(CLK_MHZ)) CTRL ( .clk(clk), .rst_n(rst_n), .ps2_init(PS2_INIT), .rx_done(RX_DONE),
+    wire basic_mouse, restart;
+    wire link_resetn = rst_n && !restart;
+    control #(.CLK_MHZ(CLK_MHZ)) CTRL ( .clk(clk), .rst_n(link_resetn), .ps2_init(PS2_INIT), .rx_done(RX_DONE), .frame(frame), .basic_mouse(basic_mouse), .restart(restart),
         .tx_done(TX_DONE), .z(Z), .id_query(ID_QUERY), .mos_done(mos_done), .ps2_done(PS2_DONE), .rx_init(RX_INIT),
         .tx_init(TX_INIT), .inc(INC), .rst(RST), .mos_init(mos_init), .mos_valid(mos_valid),
         .comp_done(comp_done), .count_done(count_done), .clear_done(clear_done) );
@@ -32,10 +34,10 @@ module TOP(clk, rst_n, PS2_INIT, PS2_CLK, PS2_DATA, PS2_DONE, OUT);
     contador #(.W(5)) Count_DONE ( .clk(clk), .inc(count_done), .rst(clear_done), .q(cuenta_done) );
     comparador #(.W(5),.K(29)) Comp_DONE ( .a(cuenta_done), .eq(comp_done) );
     CMD_MEM MEM ( .sel(cuenta), .cmd(cmd) );
-    escritura #(.CLK_MHZ(CLK_MHZ)) ESCRITURA ( .clk(clk), .rst_n(rst_n), .tx_init(TX_INIT), .cmd(cmd),
+    escritura #(.CLK_MHZ(CLK_MHZ)) ESCRITURA ( .clk(clk), .rst_n(link_resetn), .tx_init(TX_INIT), .cmd(cmd),
         .clk_in(PS2_CLK), .data_in(PS2_DATA), .tx_done(TX_DONE), .clk_low(clk_low), .data_low(data_low) );
-    lectura LECTURA ( .clk(clk), .rst_n(rst_n), .rx_init(RX_INIT), .ps2_clk(PS2_CLK), .data(PS2_DATA),
+    lectura LECTURA ( .clk(clk), .rst_n(link_resetn), .rx_init(RX_INIT), .ps2_clk(PS2_CLK), .data(PS2_DATA),
         .rx_done(RX_DONE), .out(frame) );
-    MOStoNES #(.UMBRAL_XY(UMBRAL_XY),.UMBRAL_Z(UMBRAL_Z)) MOSTONES ( .clk(clk), .rst_n(rst_n),
-        .init(mos_init), .valid(mos_valid), .frame(frame), .done(mos_done), .OUT(OUT) );
+    MOStoNES #(.UMBRAL_XY(UMBRAL_XY),.UMBRAL_Z(UMBRAL_Z)) MOSTONES ( .clk(clk), .rst_n(link_resetn),
+        .basic_mouse(basic_mouse), .init(mos_init), .valid(mos_valid), .frame(frame), .done(mos_done), .OUT(OUT) );
 endmodule

@@ -1,7 +1,7 @@
 // Secuencia fija: se consumen las respuestas sin examinar su contenido.
 module control(clk, rst_n, ps2_init, rx_done, tx_done, z, id_query, mos_done,
                ps2_done, rx_init, tx_init, inc, rst, mos_init, mos_valid,
-               comp_done, count_done, clear_done);
+               comp_done, count_done, clear_done, frame, basic_mouse, restart);
 
     parameter CLK_MHZ = 50;
 
@@ -62,6 +62,39 @@ module control(clk, rst_n, ps2_init, rx_done, tx_done, z, id_query, mos_done,
     // Se cuentan los estados 0..29: exactamente 30 ciclos altos.
     assign count_done = rst_n && (state == DONE) && !comp_done;
     assign clear_done = !rst_n || (state != DONE) || comp_done;
+
+    input [10:0] frame;
+    output reg basic_mouse;
+    output reg restart;
+    wire frame_ok = !frame[0] && frame[10] && (^frame[9:1]);
+    wire [7:0] payload = frame[8:1];
+    reg [2:0] packet_index;
+    reg [26:0] wait_cycles;
+    // BAT puede tardar cientos de ms. En reposo el mouse no envia paquetes.
+    wire waiting = state == TXW || state == ACKW || state == BATW ||
+                   state == IDW || (state == RXW && packet_index != 0);
+    always @(posedge clk) begin
+        if (!rst_n) begin
+            restart <= 0;
+            basic_mouse <= 0;
+            packet_index <= 0;
+            wait_cycles <= 0;
+        end else begin
+            wait_cycles <= waiting ? wait_cycles + 1'b1 : 0;
+            restart <= waiting && wait_cycles >= CLK_MHZ * 1000000;
+            if (state == START) packet_index <= 0;
+            if (state == CAP) packet_index <= packet_index + 1'b1;
+            if (rx_done) begin
+                if (!frame_ok || (state == ACKW && payload != 8'hfa) ||
+                    (state == BATW && payload != 8'haa) ||
+                    (state == IDW && first_cmd && payload != 0) ||
+                    (state == IDW && !first_cmd && payload != 0 && payload != 3) ||
+                    (state == RXW && packet_index == 0 && !payload[3]))
+                    restart <= 1;
+                if (state == IDW && !first_cmd) basic_mouse <= payload == 0;
+            end
+        end
+    end
 
     // Transiciones entre estados.
     always @(posedge clk) begin
