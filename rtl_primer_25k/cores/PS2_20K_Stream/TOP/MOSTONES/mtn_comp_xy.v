@@ -4,5 +4,5 @@ module mtn_comp_xy #(parameter integer UMBRAL=230)(input [7:0] b,input [1:0] aux
  wire [8:0] mag_x=aux[0] ? (~dx + 9'd1) : dx;
  wire [8:0] mag_y=aux[1] ? (~dy + 9'd1) : dy;
  assign x = ({mag_x} > 50);
- assign y = ({mag_y} > 50);
+ assign y = ({mag_y} > 40);
 endmodule
