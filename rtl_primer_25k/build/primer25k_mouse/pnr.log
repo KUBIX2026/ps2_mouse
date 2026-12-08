@@ -1,0 +1,290 @@
+Info: Using uarch 'gowin' for device 'GW5A-LV25MG121NC1/I0'
+Info: constraining clock net 'clk' to 50.00 MHz
+
+Info: Reading constraints...
+Info: Create constant nets...
+Info: Modify LUTs...
+Info: Pack IOBs...
+Info: Pack I3C IOs...
+Info: Pack MIPI IOs...
+Info: Pack diff IOBs...
+Info: Pack FFs into IO cells...
+Info: Pack IODELAY...
+Info: Pack Input Edge Monitors...
+Info: Pack IO logic...
+Info: Pack DESER16 logic...
+Info: Pack GSR...
+Info: Pack PINCFG...
+Info: Pack HCLK cells...
+Info: Pack DLLDLYs...
+Info: Pack wide LUTs...
+Info: Packed MUX2_LUT8:29, MUX2_LU7:49, MUX2_LUT6:29, MUX2_LUT5:246
+Info: Pack ALUs...
+Info: Pack SSRAMs...
+Info: Constrained 232 LUTFF pairs.
+Info: Pack PLL...
+Info: Pack ADC...
+Info: Pack BSRAMs...
+Info: Pack DSP...
+Info: Pack INV...
+Info: Pack buffered nets...
+Info: Pack EMCU and UserFlash cells...
+Info: Pack UserFlash cells...
+Info: Pack DQCE cells...
+Info: Pack DCS cells...
+Info: Checksum: 0x21c46736
+
+Info: Device utilisation:
+Info: 	                 VCC:       1/      1   100%
+Info: 	                 IOB:       5/    240     2%
+Info: 	                LUT4:    2735/  23040    11%
+Info: 	            IOLOGICI:       0/    230     0%
+Info: 	            IOLOGICO:       0/    230     0%
+Info: 	           MUX2_LUT5:     732/  11520     6%
+Info: 	           MUX2_LUT6:     243/   5760     4%
+Info: 	           MUX2_LUT7:     107/   2880     3%
+Info: 	           MUX2_LUT8:      29/   2880     1%
+Info: 	                 ALU:     382/  17280     2%
+Info: 	                 GND:       1/      1   100%
+Info: 	                 DFF:     712/  23040     3%
+Info: 	               BSRAM:       6/     56    10%
+Info: 	           MULT12X12:       0/     56     0%
+Info: 	        MULTALU27X18:       0/     28     0%
+Info: 	     MULTADDALU12X12:       0/     28     0%
+Info: 	                 GSR:       1/      1   100%
+Info: 	              PINCFG:       1/      1   100%
+Info: 	                OSCA:       0/      1     0%
+Info: 	                PLLA:       0/      6     0%
+Info: 	                 ADC:       0/      1     0%
+Info: 	                BUFG:       0/     18     0%
+Info: 	                 DCS:       0/      8     0%
+Info: 	              CLKDIV:       0/     16     0%
+Info: 	             CLKDIV2:       0/     16     0%
+
+Info: Running custom HCLK placer...
+Info: Placed 0 cells based on constraints.
+Info: Creating initial analytic placement for 1754 cells, random placement wirelen = 128302.
+Info:     at initial placer iter 0, wirelen = 2226
+Info:     at initial placer iter 1, wirelen = 1711
+Info:     at initial placer iter 2, wirelen = 1671
+Info:     at initial placer iter 3, wirelen = 1631
+Info: Running main analytical placer, max placement attempts per cell = 3071481.
+Info:     at iteration #1, type ALL: wirelen solved = 1534, spread = 14483, legal = 29952; time = 0.17s
+Info:     at iteration #2, type ALL: wirelen solved = 2203, spread = 14140, legal = 26666; time = 0.14s
+Info:     at iteration #3, type ALL: wirelen solved = 2828, spread = 15639, legal = 23680; time = 0.12s
+Info:     at iteration #4, type ALL: wirelen solved = 3180, spread = 15050, legal = 23346; time = 0.12s
+Info:     at iteration #5, type ALL: wirelen solved = 3748, spread = 12232, legal = 22154; time = 0.12s
+Info:     at iteration #6, type ALL: wirelen solved = 3892, spread = 11452, legal = 21898; time = 0.12s
+Info:     at iteration #7, type ALL: wirelen solved = 4366, spread = 12107, legal = 21153; time = 0.11s
+Info:     at iteration #8, type ALL: wirelen solved = 5108, spread = 13391, legal = 20849; time = 0.10s
+Info:     at iteration #9, type ALL: wirelen solved = 5525, spread = 11767, legal = 22041; time = 0.10s
+Info:     at iteration #10, type ALL: wirelen solved = 5546, spread = 11667, legal = 21750; time = 0.10s
+Info:     at iteration #11, type ALL: wirelen solved = 6020, spread = 13199, legal = 21671; time = 0.09s
+Info:     at iteration #12, type ALL: wirelen solved = 6597, spread = 12583, legal = 20756; time = 0.09s
+Info:     at iteration #13, type ALL: wirelen solved = 6928, spread = 11945, legal = 18683; time = 0.08s
+Info:     at iteration #14, type ALL: wirelen solved = 7452, spread = 13329, legal = 19828; time = 0.08s
+Info:     at iteration #15, type ALL: wirelen solved = 7440, spread = 12908, legal = 19986; time = 0.09s
+Info:     at iteration #16, type ALL: wirelen solved = 7738, spread = 13788, legal = 20904; time = 0.09s
+Info:     at iteration #17, type ALL: wirelen solved = 7845, spread = 13187, legal = 20270; time = 0.11s
+Info:     at iteration #18, type ALL: wirelen solved = 8582, spread = 13253, legal = 21399; time = 0.09s
+Info: HeAP Placer Time: 2.38s
+Info:   of which solving equations: 0.70s
+Info:   of which spreading cells: 0.13s
+Info:   of which strict legalisation: 1.15s
+
+Info: Running simulated annealing placer for refinement.
+Info:   at iteration #1: temp = 0.000000, timing cost = 348, wirelen = 18683
+Info:   at iteration #5: temp = 0.000000, timing cost = 221, wirelen = 14072
+Info:   at iteration #10: temp = 0.000000, timing cost = 295, wirelen = 12902
+Info:   at iteration #15: temp = 0.000000, timing cost = 252, wirelen = 12472
+Info:   at iteration #20: temp = 0.000000, timing cost = 263, wirelen = 12166
+Info:   at iteration #25: temp = 0.000000, timing cost = 260, wirelen = 12006
+Info:   at iteration #30: temp = 0.000000, timing cost = 261, wirelen = 11939
+Info:   at iteration #34: temp = 0.000000, timing cost = 260, wirelen = 11923 
+Info: SA placement time 6.83s
+
+Info: Max frequency for clock 'soc_0.clk': 80.55 MHz (PASS at 50.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 3 endpoint(s)
+Info:          + represents [1,3) endpoint(s)
+Info: [  7586,   8194) |**+
+Info: [  8194,   8802) |****+
+Info: [  8802,   9410) |*********+
+Info: [  9410,  10018) |************+
+Info: [ 10018,  10626) |*****+
+Info: [ 10626,  11234) |***+
+Info: [ 11234,  11842) |***+
+Info: [ 11842,  12450) |**+
+Info: [ 12450,  13058) |******+
+Info: [ 13058,  13666) |**+
+Info: [ 13666,  14274) |**+
+Info: [ 14274,  14882) |**+
+Info: [ 14882,  15490) |***+
+Info: [ 15490,  16098) |**********+
+Info: [ 16098,  16706) |***************+
+Info: [ 16706,  17314) |****************************+
+Info: [ 17314,  17922) |****************************+
+Info: [ 17922,  18530) |****************************************+
+Info: [ 18530,  19138) |****************************+
+Info: [ 19138,  19746) |************************************************************ 
+Info: Checksum: 0x8b4901a8
+Info: Routing globals...
+Info:     'soc_0.clk' net was routed using global resources only.
+
+Info: Routing..
+Info: Setting up routing queue.
+Info: Routing 12980 arcs.
+Info:            |   (re-)routed arcs  |   delta    | remaining|       time spent     |
+Info:    IterCnt |  w/ripup   wo/ripup |  w/r  wo/r |      arcs| batch(sec) total(sec)|
+Info:       1000 |       51        948 |   51   948 |     12045|       0.58       0.58|
+Info:       2000 |      172       1827 |  121   879 |     11228|       0.40       0.98|
+Info:       3000 |      219       2274 |   47   447 |     10307|       0.23       1.21|
+Info:       4000 |      245       2746 |   26   472 |      9337|       0.21       1.41|
+Info:       5000 |      265       3566 |   20   820 |      8369|       0.21       1.62|
+Info:       6000 |      270       4405 |    5   839 |      7383|       0.34       1.96|
+Info:       7000 |      287       5220 |   17   815 |      6402|       0.33       2.29|
+Info:       8000 |      326       5991 |   39   771 |      5466|       0.38       2.67|
+Info:       9000 |      349       6799 |   23   808 |      4497|       0.42       3.09|
+Info:      10000 |      395       7585 |   46   786 |      3566|       0.51       3.61|
+Info:      11000 |      442       8385 |   47   800 |      2625|       0.50       4.10|
+Info:      12000 |      520       9161 |   78   776 |      1735|       0.53       4.63|
+Info:      13000 |      625       9936 |  105   775 |       897|       0.63       5.25|
+Info:      14000 |      762      10677 |  137   741 |       100|       0.73       5.98|
+Info:      14119 |      773      10776 |   11    99 |         0|       0.12       6.11|
+Info: Routing complete.
+Info: Router1 time 6.11s
+Info: Checksum: 0xe555f5a0
+
+Info: Critical path report for clock 'soc_0.clk' (posedge -> posedge):
+Info:       type curr  total name
+Info:   clk-to-q  0.23  0.23 Source por_DFFRE_Q_4.Q
+Info:    routing  0.40  0.63 Net por[11] (42,3) -> (43,2)
+Info:                          Sink por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1_MUX2_LUT5_O_I1_LUT4_F.I2
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.46  1.10 Source por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1_MUX2_LUT5_O_I1_LUT4_F.F
+Info:    routing  0.00  1.10 Net por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1_MUX2_LUT5_O_I1 (43,2) -> (43,2)
+Info:                          Sink por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1_MUX2_LUT5_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:165.42-165.67
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:159.41-159.66
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:151.13-151.15
+Info:      logic  0.27  1.37 Source por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1_MUX2_LUT5_O.O
+Info:    routing  0.00  1.37 Net por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O_I1 (43,2) -> (43,2)
+Info:                          Sink por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:165.42-165.67
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:157.13-157.15
+Info:      logic  0.27  1.63 Source por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1_MUX2_LUT6_O.O
+Info:    routing  0.00  1.63 Net por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O_I1 (43,2) -> (43,2)
+Info:                          Sink por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:163.13-163.15
+Info:      logic  0.27  1.90 Source por_DFFRE_Q_CE_MUX2_LUT5_O_S0_MUX2_LUT7_O.O
+Info:    routing  0.38  2.28 Net por_DFFRE_Q_CE_MUX2_LUT5_O_S0[4] (43,2) -> (41,2)
+Info:                          Sink por_DFFRE_Q_CE_MUX2_LUT5_O.S0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.10  2.38 Source por_DFFRE_Q_CE_MUX2_LUT5_O.O
+Info:    routing  0.71  3.10 Net por_DFFRE_Q_CE[4] (41,2) -> (42,6)
+Info:                          Sink soc_0.RAM.mem_addr_LUT3_F_4_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_F.I3
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.37  3.46 Source soc_0.RAM.mem_addr_LUT3_F_4_I1_ALU_SUM_CIN_ALU_COUT_CIN_ALU_COUT_CIN_ALU_COUT_SUM_LUT4_F.F
+Info:    routing  0.40  3.87 Net soc_0.RAM.mem_addr_LUT3_F_1_I1[2] (42,6) -> (42,8)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1_LUT4_F.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.57  4.44 Source soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1_LUT4_F.F
+Info:    routing  0.00  4.44 Net soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0_MUX2_LUT5_O_I1 (42,8) -> (42,8)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0_MUX2_LUT5_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:171.43-171.68
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:164.41-164.66
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:158.41-158.66
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:151.13-151.15
+Info:      logic  0.27  4.71 Source soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0_MUX2_LUT5_O.O
+Info:    routing  0.00  4.71 Net soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O_I0 (42,8) -> (42,8)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O.I0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:171.43-171.68
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:164.41-164.66
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:157.9-157.11
+Info:      logic  0.27  4.97 Source soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0_MUX2_LUT6_O.O
+Info:    routing  0.00  4.97 Net soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O_I0 (42,8) -> (42,8)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O.I0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:171.43-171.68
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:163.9-163.11
+Info:      logic  0.27  5.24 Source soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1_MUX2_LUT7_O.O
+Info:    routing  0.00  5.24 Net soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O_I1 (42,8) -> (42,8)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:169.13-169.15
+Info:      logic  0.27  5.51 Source soc_0.RAM.MEM.0.1_DOB_11_LUT3_I1_F_MUX2_LUT8_O.O
+Info:    routing  0.91  6.42 Net soc_0.LEDS_DFFRE_Q_CE_LUT2_F_I0[2] (42,8) -> (44,17)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I0_MUX2_LUT5_O_S0_MUX2_LUT5_O.S0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.10  6.52 Source soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I0_MUX2_LUT5_O_S0_MUX2_LUT5_O.O
+Info:    routing  0.88  7.40 Net soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I0_MUX2_LUT5_O_S0[2] (44,17) -> (44,17)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1_MUX2_LUT5_O_I0_LUT4_F.I2
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.46  7.86 Source soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1_MUX2_LUT5_O_I0_LUT4_F.F
+Info:    routing  0.00  7.86 Net soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1_MUX2_LUT5_O_I0 (44,17) -> (44,17)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1_MUX2_LUT5_O.I0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:159.41-159.66
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:151.9-151.11
+Info:      logic  0.27  8.13 Source soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1_MUX2_LUT5_O.O
+Info:    routing  0.00  8.13 Net soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O_I1 (44,17) -> (44,17)
+Info:                          Sink soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O.I1
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:157.13-157.15
+Info:      logic  0.27  8.40 Source soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O_MUX2_LUT6_O.O
+Info:    routing  0.81  9.21 Net soc_0.RAM.MEM.0.1_DOB_10_LUT3_I1_F_LUT4_I3_F_MUX2_LUT5_I0_O[4] (44,17) -> (39,19)
+Info:                          Sink soc_0.CPU.mtvec_DFFRE_Q_14_D_MUX2_LUT5_O_S0_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F_MUX2_LUT5_O.S0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.10  9.31 Source soc_0.CPU.mtvec_DFFRE_Q_14_D_MUX2_LUT5_O_S0_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F_MUX2_LUT5_O.O
+Info:    routing  1.09  10.40 Net soc_0.CPU.mtvec_DFFRE_Q_14_D_MUX2_LUT5_O_S0_LUT4_I3_F_LUT3_I2_F_LUT4_I3_F[6] (39,19) -> (35,15)
+Info:                          Sink soc_0.CPU.writeBackData_MUX2_LUT7_O_1.S0
+Info:                          Defined in:
+Info:                               /home/mayo/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/lib/../share/yosys/gowin/cells_map.v:130.20-130.21
+Info:      logic  0.10  10.51 Source soc_0.CPU.writeBackData_MUX2_LUT7_O_1.O
+Info:    routing  0.91  11.41 Net soc_0.CPU.writeBackData[9] (35,15) -> (37,9)
+Info:                          Sink soc_0.CPU.registerFile.0.0.DI9
+Info:                          Defined in:
+Info:                               /home/mayo/digital_UN-main/basic_circuits/test_peripherals/rtl_primer_25k/cores/cpu/femtorv32_quark_un_irq.v:301.16-301.29
+Info:      setup  0.03  11.45 Source soc_0.CPU.registerFile.0.0.DI9
+Info: 4.96 ns logic, 6.49 ns routing
+
+Info: Max frequency for clock 'soc_0.clk': 87.35 MHz (PASS at 50.00 MHz)
+
+Info: Slack histogram:
+Info:  legend: * represents 1 endpoint(s)
+Info:          + represents [1,1) endpoint(s)
+Info: [  8552,   9105) |******+
+Info: [  9105,   9658) |*******************+
+Info: [  9658,  10211) |*********+
+Info: [ 10211,  10764) |*+
+Info: [ 10764,  11317) |**+
+Info: [ 11317,  11870) |******+
+Info: [ 11870,  12423) |**+
+Info: [ 12423,  12976) |*+
+Info: [ 12976,  13529) |****+
+Info: [ 13529,  14082) |+
+Info: [ 14082,  14635) | 
+Info: [ 14635,  15188) |********+
+Info: [ 15188,  15741) |*********************+
+Info: [ 15741,  16294) |******************************+
+Info: [ 16294,  16847) |*******************+
+Info: [ 16847,  17400) |*********************************************+
+Info: [ 17400,  17953) |****************************************************+
+Info: [ 17953,  18506) |**************************************************+
+Info: [ 18506,  19059) |************************************************************ 
+Info: [ 19059,  19612) |*****************************************+
+
+Info: Program finished normally.
