@@ -2,6 +2,45 @@
 
 #  Interfaz de Mouse PS/2
 
+## Reproducir la prueba de consola en Tang Primer 25K
+
+**Estado: probado en la Tang Primer 25K**, según la prueba física del grupo. La versión de consola está en `rtl_primer_25k/`. El directorio `rtl/` corresponde a la Nano 20K. La [ficha de integración](rtl_primer_25k/cores/PS2_20K_Stream/ENTREGA_25K.md) describe los puertos, registros, pines y pendientes de entrega.
+
+Desde la raíz del clon, en Bash sobre Linux con Python 3 y GNU Make, ejecutar:
+
+```sh
+cd rtl_primer_25k
+# Ajustar a la instalación local de OSS CAD Suite 2026-07-24.
+export MOUSE_OPEN_BIN="$HOME/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/bin"
+export PATH="$MOUSE_OPEN_BIN:$PATH"
+make test_primer_25k_mouse
+make -B build_tang_primer_25k
+```
+
+La prueba de la placa simula FemtoRV, el firmware y la UART. La compilación prepara las fuentes del controlador con `prepare_soc_sources.py`, incorpora el adaptador MMIO, `SOC.v` y `soc_mouse_tang_primer_25k.v`, y copia la imagen incluida `firmware.hex` y las memorias del panel. Yosys sintetiza, nextpnr coloca y enruta con `mouse_tang_primer_25k.cst` y `sipeed_tang_primer_25k.sdc`, y `gowin_pack` genera `build/primer25k_mouse/soc_mouse_tang_primer_25k.fs`. La opción `-B` reconstruye aun si el clon contiene artefactos compilados. Para sintetizar sólo el controlador, desde la misma carpeta ejecutar `make synth_ps2_mouse MOUSE_CLK_MHZ=50`.
+
+Herramientas identificadas en el entorno del proyecto: Yosys 0.67+92, nextpnr-himbaechel 0.10-98-gda46844c y gowin_pack de la distribución indicada. Se usaron también Icarus Verilog/vvp, Python 3, GNU Make y openFPGALoader. El entorno local consultado tiene Icarus 13.0 de desarrollo, Python 3.7.16, Make 4.2.1 y openFPGALoader 0.11.0. Para compilar el SoC basta la imagen de firmware incluida.
+
+Para simular el controlador por separado, desde la raíz del clon:
+
+```sh
+cd rtl_primer_25k/cores/PS2_20K_Stream
+make sim
+make sim_post_syn
+```
+
+El segundo comando sintetiza TOP para GW5A y ejecuta el mismo banco de 16 paquetes sobre la netlist con los modelos funcionales de Gowin. Usa la variable `MOUSE_OPEN_BIN` indicada arriba. Los avisos de Icarus sobre comprobaciones de tiempo de la biblioteca son esperables en esta simulación funcional.
+
+Con la placa conectada por USB y el mouse conectado según el CST, ejecutar desde `rtl_primer_25k/`:
+
+```sh
+make configure_tang_primer_25k_mouse   # SRAM
+# Para instalación persistente en la flash:
+make flash_tang_primer_25k_mouse
+```
+
+Abrir la UART de la placa a **57600, 8N1**, sin control de flujo, y pulsar y soltar S2. El programa imprime `MOUSE 00490000: INIT por C, ultimo paquete` y, en reposo inicial, `OUT=00`. Pulsar sólo el botón izquierdo produce `OUT=01` y soltarlo produce `OUT=00`. La UART imprime cambios. La advertencia de ancho de puertos del panel puede aparecer durante la compilación. Un error 127 de nextpnr indica que falta el ejecutable o se está usando otra carpeta o instalación.
+
 ## Índice
 
 ## Índice
@@ -431,7 +470,7 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
 
 ### Periferico para el procesador 
 
-El rango de memoria asignado para este dispositivo es `0x440000 - 0x44FFFF`.
+El rango de memoria asignado para este dispositivo es `0x00490000 - 0x0049FFFF`.
 
 
 

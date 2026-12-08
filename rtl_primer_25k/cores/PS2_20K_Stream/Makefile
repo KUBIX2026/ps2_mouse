@@ -50,3 +50,13 @@ test_mmio:
 	mkdir -p build
 	$(IVERILOG) -g2012 -s mouse_mmio_TB -Pmouse_mmio_TB.CLK_MHZ=$(CLK_MHZ) -o build/mmio_$(CLK_MHZ).vvp $(TOP_RTL) peripheral_ps2_mouse.v PRUEBAS/mouse_mmio_TB.v
 	$(VVP) build/mmio_$(CLK_MHZ).vvp
+
+# Netlist funcional con primitivas de la Primer 25K (sin retardos de ruta).
+MOUSE_OPEN_BIN ?= $(HOME)/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/bin
+POST_DIR := build/post_syn_$(CLK_MHZ)
+.PHONY: sim_post_syn
+sim_post_syn:
+	mkdir -p "$(POST_DIR)"
+	"$(MOUSE_OPEN_BIN)/yosys" -Q -q -l "$(POST_DIR)/yosys.log" -p 'read_verilog $(TOP_RTL); chparam -set CLK_MHZ $(CLK_MHZ) TOP; synth_gowin -family gw5a -strict-gw5a-dffs -top TOP; check -assert; write_verilog -noattr $(POST_DIR)/TOP_netlist.v'
+	$(IVERILOG) $(IVERILOG_FLAGS) -g2012 -DPOST_SYN -s TOP_TB -PTOP_TB.CLK_MHZ=$(CLK_MHZ) -o "$(POST_DIR)/TOP.vvp" PRUEBAS/TOP_TB.v "$(POST_DIR)/TOP_netlist.v" "$$("$(MOUSE_OPEN_BIN)/yosys-config" --datdir)/gowin/cells_sim.v"
+	$(VVP) "$(POST_DIR)/TOP.vvp" $(VVP_ARGS)

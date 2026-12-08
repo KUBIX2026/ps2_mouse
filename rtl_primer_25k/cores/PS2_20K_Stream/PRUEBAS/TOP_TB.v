@@ -10,7 +10,11 @@ module TOP_TB;
  assign ps2_data=dev_data_low?1'b0:1'bz;
  wire done;
  wire [7:0] out;
- TOP #(.CLK_MHZ(CLK_MHZ)) dut(.clk(clk),.rst_n(rst_n),.PS2_INIT(ps2_init),
+ TOP
+`ifndef POST_SYN
+ #(.CLK_MHZ(CLK_MHZ))
+`endif
+ dut(.clk(clk),.rst_n(rst_n),.PS2_INIT(ps2_init),
      .PS2_CLK(ps2_clk),.PS2_DATA(ps2_data),.PS2_DONE(done),.OUT(out));
  integer pulse_cycles=0, pulses=0;
  // Mide 30 ciclos completos de DONE.
@@ -131,28 +135,31 @@ module TOP_TB;
   packet(8'h09,8'd0,8'd0,8'd0,8'h01);
   idle_check;
   packet(8'h0A,8'd0,8'd0,8'd0,8'h02);
-  packet(8'h08,8'd1,8'd0,8'd0,8'h80);
-  packet(8'h18,8'hFF,8'd0,8'd0,8'h40);
-  packet(8'h08,8'd0,8'd1,8'd0,8'h10);
-  packet(8'h28,8'd0,8'hFF,8'd0,8'h20);
+  // En el limite exacto no hay direccion, para ninguno de los signos.
+  packet(8'h08,8'd50,8'd40,8'd0,8'h00);
+  packet(8'h38,-8'd50,-8'd40,8'd0,8'h00);
+  packet(8'h08,8'd51,8'd0,8'd0,8'h80);
+  packet(8'h18,-8'd51,8'd0,8'd0,8'h40);
+  packet(8'h08,8'd0,8'd41,8'd0,8'h10);
+  packet(8'h28,8'd0,-8'd41,8'd0,8'h20);
   packet(8'h08,8'd0,8'd0,8'd1,8'h08);
   packet(8'h08,8'd0,8'd0,8'hFF,8'h04);
   packet(8'h08,8'd0,8'd0,8'd0,8'h00);
-  packet(8'h09,8'd1,8'd0,8'd0,8'h81);
+  packet(8'h09,8'd51,8'd0,8'd0,8'h81);
   packet(8'h38,8'hCD,8'hCD,8'hFD,8'h64);
-  packet(8'h0A,8'd0,8'd1,8'd1,8'h1A);
-  packet(8'h38,8'hFF,8'hCE,8'hFE,8'h64);
+  packet(8'h0A,8'd0,8'd41,8'd1,8'h1A);
+  packet(8'h38,8'hFF,8'hCE,8'hFE,8'h24);
   idle_check;
   // Reset externo en mitad de un paquete espontaneo (solo byte de estado).
   dev_send(8'h09);
-  if(reports!=13) $fatal(1,"DONE prematuro en paquete incompleto");
+  if(reports!=15) $fatal(1,"DONE prematuro en paquete incompleto");
   streaming=0; rst_n=0; ps2_init=0; #10000;
   if(out!==8'h00 || ps2_clk!==1'b1 || ps2_data!==1'b1) $fatal(1,"Reset no libera bus o limpia OUT");
   rst_n=1;
   setup;
   packet(8'h08,8'd0,8'd0,8'd0,8'h00);
-  if(pulses!=14) $fatal(1,"Pulsos verificados=%0d",pulses);
-  $display("PASS TOP: 14 paquetes, 14 pulsos de 30 ciclos, setup tras reset e INIT"); $finish;
+  if(pulses!=16) $fatal(1,"Pulsos verificados=%0d",pulses);
+  $display("PASS TOP: 16 paquetes, 16 pulsos de 30 ciclos, setup tras reset e INIT"); $finish;
  end
  initial begin #900000000; $fatal(1,"TIMEOUT"); end
 endmodule

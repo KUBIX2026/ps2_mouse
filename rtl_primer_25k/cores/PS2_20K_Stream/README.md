@@ -1,5 +1,8 @@
 # Controlador PS/2 Mouse y periférico MMIO
 
+Para integrar en la consola, usar la [ficha vigente de la Primer 25K](ENTREGA_25K.md). Las direcciones y los procedimientos históricos que siguen corresponden al desarrollo previo.
+
+
 Entrega independiente del SoC. Base: `rtl/cores/ps2_mouse` de PS2_V24_1_preparacion_automatica.zip. Revisión Stream Mode basada en la versión Remote Mode con INIT que funcionó físicamente. Se modifican exclusivamente CMD_MEM, TOP y CTRL en el RTL, además del testbench y esta documentación. Referencia de diseño: https://github.com/KUBIX2026/ps2_mouse (secuencia de inicialización y planteamiento general). Se conserva el proyecto independiente y se añade el adaptador físico de prueba de la Tang Nano 20K, basado en la V15, con CST y objetivos de síntesis/programación. No contiene CPU, SoC, UART ni firmware. Los LEDs y el reset de encendido pertenecen exclusivamente a PRUEBAS/prueba_tang.v.
 
 ## Organización
