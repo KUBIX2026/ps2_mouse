@@ -57,6 +57,6 @@ POST_DIR := build/post_syn_$(CLK_MHZ)
 .PHONY: sim_post_syn
 sim_post_syn:
 	mkdir -p "$(POST_DIR)"
-	"$(MOUSE_OPEN_BIN)/yosys" -Q -q -l "$(POST_DIR)/yosys.log" -p 'read_verilog $(TOP_RTL); chparam -set CLK_MHZ $(CLK_MHZ) TOP; synth_gowin -family gw5a -strict-gw5a-dffs -top TOP; check -assert; write_verilog -noattr $(POST_DIR)/TOP_netlist.v'
-	$(IVERILOG) $(IVERILOG_FLAGS) -g2012 -DPOST_SYN -s TOP_TB -PTOP_TB.CLK_MHZ=$(CLK_MHZ) -o "$(POST_DIR)/TOP.vvp" PRUEBAS/TOP_TB.v "$(POST_DIR)/TOP_netlist.v" "$$("$(MOUSE_OPEN_BIN)/yosys-config" --datdir)/gowin/cells_sim.v"
-	$(VVP) "$(POST_DIR)/TOP.vvp" $(VVP_ARGS)
+	"$(MOUSE_OPEN_BIN)/yosys" -Q -q -l "$(POST_DIR)/yosys.log" -p 'read_verilog $(TOP_RTL); chparam -set CLK_MHZ $(CLK_MHZ) TOP; synth_gowin -family gw5a -strict-gw5a-dffs -noiopads -top TOP; check -assert; rename TOP mouse_post_syn; write_verilog -noattr $(POST_DIR)/TOP_netlist.v'
+	"$(MOUSE_OPEN_BIN)/verilator" --binary --timing -Wno-fatal -DPOST_SYN --top-module TOP_TB -GCLK_MHZ=$(CLK_MHZ) --Mdir "$(POST_DIR)/obj" PRUEBAS/TOP_TB.v "$(POST_DIR)/TOP_netlist.v" "$$("$(MOUSE_OPEN_BIN)/yosys-config" --datdir)/gowin/cells_sim.v" "$$("$(MOUSE_OPEN_BIN)/yosys-config" --datdir)/simcells.v"
+	"$(POST_DIR)/obj/VTOP_TB"

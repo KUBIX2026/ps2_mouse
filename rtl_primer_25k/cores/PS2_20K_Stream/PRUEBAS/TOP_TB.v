@@ -10,8 +10,10 @@ module TOP_TB;
  assign ps2_data=dev_data_low?1'b0:1'bz;
  wire done;
  wire [7:0] out;
+`ifdef POST_SYN
+ mouse_post_syn
+`else
  TOP
-`ifndef POST_SYN
  #(.CLK_MHZ(CLK_MHZ))
 `endif
  dut(.clk(clk),.rst_n(rst_n),.PS2_INIT(ps2_init),
