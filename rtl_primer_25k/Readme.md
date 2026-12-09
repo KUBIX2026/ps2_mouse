@@ -61,9 +61,3 @@ El firmware escribe 1 en INIT para iniciar la secuencia IntelliMouse. El juego l
 
 El reporte de la implementación completa registra 2653 LUT4, 6 BSRAM y una frecuencia máxima estimada de 78,77 MHz. La ficha del periférico incluye la lista de puertos, el mapa de bits, los permisos y los pines. [Ficha del periférico](cores/PS2_20K_Stream/ENTREGA_25K.md) · [Reporte de enrutado](build/primer25k_mouse/pnr.log)
 
-
-## Pendientes de entrega
-
-- Incluir los fuentes del driver C y del programa de prueba con sus dependencias. El repositorio incluye la imagen ejecutable `firmware.hex` y esta guía documenta la salida esperada por UART.
-- Adjuntar una captura, foto o registro de la prueba física en la Tang Primer 25K.
-- Confirmar quién del grupo participará en la integración y las pruebas de la consola.
