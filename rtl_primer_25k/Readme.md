@@ -39,6 +39,16 @@ Abrir la UART de la placa a **57600, 8N1**, sin control de flujo, y pulsar y sol
 
 ## Integración con el juego
 
-El SoC usa un reloj de 50 MHz. El mouse se conecta a G2 (CLK) y G1 (DATA), ambos bidireccionales, con pull-up a 3,3 V. S2 en H10 activa el reset al pulsarlo. El firmware escribe 1 en INIT (0x0049000C) para iniciar la secuencia IntelliMouse. El juego lee OUT (0x00490010) para obtener los botones, las direcciones y la rueda. DONE (0x00490014) dura 30 ciclos. Los tres registros vuelven a cero al reset.
+El SoC usa un reloj de 50 MHz. El mouse se conecta a G2 (CLK) y G1 (DATA), ambos bidireccionales, con pull-up a 3,3 V. S2 en H10 activa el reset al pulsarlo.
+
+La simulación utiliza la base `0x00490000` del SoC de pruebas. El firmware de demostración y el bitstream de ese SoC usan el mismo mapa. Para la **implementación final**, el rango asignado al mouse es **`0x440000–0x44FFFF`**. La integración final debe usar esa base tanto en el decodificador del SoC como en el firmware.
+
+| Registro | Dirección de pruebas | Dirección final |
+|---|---|---|
+| INIT | `0x0049000C` | `0x0044000C` |
+| OUT | `0x00490010` | `0x00440010` |
+| DONE | `0x00490014` | `0x00440014` |
+
+El firmware escribe 1 en INIT para iniciar la secuencia IntelliMouse. El juego lee OUT para obtener los botones, las direcciones y la rueda. DONE dura 30 ciclos. Los tres registros vuelven a cero al reset.
 
 El reporte de la implementación completa registra 2653 LUT4, 6 BSRAM y una frecuencia máxima estimada de 78,77 MHz. La ficha del periférico incluye la lista de puertos, el mapa de bits, los permisos, los pines y los pendientes de evidencia física y entrega de los fuentes C. [Ficha del periférico](cores/PS2_20K_Stream/ENTREGA_25K.md) · [Reporte de enrutado](build/primer25k_mouse/pnr.log)
