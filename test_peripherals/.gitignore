@@ -1,0 +1,9 @@
+# Generated FPGA, simulation, and firmware builds
+build/
+impl/
+led_panel_4k_pnr.log
+synth.log
+
+# Local metadata and Python bytecode
+.DS_Store
+__pycache__/
