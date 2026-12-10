@@ -1,0 +1,111 @@
+Integracion mouse PS/2 Stream en FemtoRV32 — 2026-12-07
+
+Configuracion aprobada
+- Tang Nano 20K GW2AR-LV18QN88C8/I7, reloj FPGA de 27 MHz.
+- Base 0x00490000, cs[10]. 0x00440000 continua reservado a bin2bcd;
+  teclado conserva 0x00480000 y cs[9]. No se modifica la IRQ existente.
+- INIT externo: S2, pin 87, activo alto, sincronizado por dos flip-flops.
+- S1, pin 88, activo alto: reset. POR de 65536 ciclos (~2.43 ms).
+- Mouse CLK pin 73 / DATA pin 74, drenador abierto (0/Z).
+- UART desde perspectiva FPGA: TX pin 69, RX pin 70, 57600 8N1.
+- CLK pin 4; LED de UART pin 15. CST y SDC exclusivos de este top.
+
+Contrato real
+OUT:  offset 0x10, direccion 0x00490010, 8 bits utiles, R, reset 0.
+DONE: offset 0x14, direccion 0x00490014, 1 bit util, R, reset 0.
+La lectura es registrada por cs, independiente de rd. Sin cs, d_out retiene
+su valor. Offsets invalidos devuelven cero. Todas las escrituras se ignoran,
+incluidas las parciales. Leer/escribir DONE no reconoce ni borra eventos.
+Alias cada 32 bytes en 0x0049xxxx: solo se decodifica addr[4:0].
+OUT conserva el ultimo paquete completo; no representa posicion ni garantiza
+movimiento actual. Puede leerse el valor anterior en el primer ciclo de DONE.
+DONE dura exactamente 30 ciclos (~1.11 us); no hay IRQ del mouse ni FIFO.
+OUT: bit 0 click izquierdo, 1 derecho, 2 Z-, 3 Z+, 4 Y+, 5 Y-, 6 X-, 7 X+.
+
+Conservacion del original
+Los 27 archivos Verilog del ZIP siguen identicos byte a byte.
+prepare_soc_sources.py genera build/ps2_mouse/mouse_rtl.v con prefijo mouse_
+para evitar colisiones de nombres comp/rsr con el multiplicador.
+El README original del ZIP conserva su propuesta 0x00440000 por procedencia;
+NO es el mapa de esta integracion. Mandan SOC.v y peripheral_registers.h.
+MOUSE_ENABLE vale 0 por defecto para conservar los tops existentes. El nuevo
+top soc_mouse_tang_nano_20k lo activa y fija MOUSE_CLK_MHZ=27.
+
+Archivos de integracion (relativos a basic_circuits/test_peripherals)
+rtl/SOC.v: puertos, enable parametrico, cs[10], instancia, decoder y mux.
+rtl/soc_mouse_tang_nano_20k.v: POR, sincronizacion S1/S2, bus externo y UART.
+rtl/mouse_tang_nano_20k.cst / .sdc: pines y reloj.
+rtl/Makefile: fuentes generadas, pruebas, firmware, sintesis y ruteo.
+rtl/cores/PS2_20K_Stream/prepare_soc_sources.py: copia con nombres prefijados.
+rtl/cores/PS2_20K_Stream/PRUEBAS/mouse_mmio_TB.v: wrapper aislado.
+rtl/cores/PS2_20K_Stream/PRUEBAS/mouse_soc_TB.v: bus/decoder/mux con PS/2 real.
+rtl/cores/PS2_20K_Stream/PRUEBAS/mouse_cpu_TB.v: CPU real, C y UART serial.
+rtl/cores/PS2_20K_Stream/PRUEBAS/mouse_board_TB.v: POR/reset/INIT del top.
+firmware/c/libfemtorv/include/peripheral_registers.h: mapa MOUSE_*.
+firmware/c/libfemtorv/include/femtorv32.h: API hw_mouse_*.
+firmware/c/libfemtorv/hwmouse.c: read/write/out/done.
+firmware/c/libfemtorv/Makefile: hwmouse.o en OBJECTS; biblioteca aislada.
+firmware/c/test_mouse.c: cambios del ultimo OUT por UART.
+firmware/c/mouse_hex.py: binario little endian a 1024 palabras, relleno cero.
+firmware/c/Makefile: compilacion, enlace con libfemtorv.a y copia de HEX.
+Se reutilizan ps2_start.S y ps2_linker.ld: sp=0x1000, gp=0x00400000,
+.bss a cero y reserva minima de 256 bytes de pila. Firmware final: 504 bytes.
+
+Verificacion realizada
+PASS TOP_TB original: 27 y 50 MHz, 14 paquetes, 14 pulsos DONE de 30 ciclos,
+secuencia FF F3 C8 F3 64 F3 50 F2 F4, reposo y reinicio durante paquete.
+PASS mouse_mmio_TB: original a 27 MHz y fuentes prefijadas a 50 MHz.
+PASS test_mouse_soc: 14 paquetes; reset, OUT retenido, DONE alto y bajo,
+cs, offsets, escritura ignorada, alias y preservacion de selecciones previas.
+PASS test_mouse_cpu: arranque real y UART serial decodificada; 3 paquetes
+reportados como OUT=01, OUT=81, OUT=00. No se fuerza el bus de CPU en esta prueba.
+PASS test_mouse_board: POR, S1 reset, S2 INIT sincronizado y bus PS/2 liberado.
+PASS compilacion/enlace RV32I/ILP32; hwmouse.o presente en libfemtorv.a;
+la aplicacion enlaza el archivo .a, no hwmouse.o directamente.
+PASS imagen BRAM: 1024 palabras; las copias del firmware generado, rtl y
+carpeta de sintesis tienen SHA256 identico.
+PASS sintesis Gowin, check final, placement/routing y gowin_pack para Nano20K.
+Timing nextpnr: objetivo 27 MHz, estimacion final 133.49 MHz (no medicion fisica).
+La construccion se ejecuto en una carpeta nueva: build/nano20k_mouse_verified.
+
+Comandos desde basic_circuits/test_peripherals/rtl
+  make test_ps2_mouse MOUSE_CLK_MHZ=27
+  make test_mouse_soc
+  make test_mouse_cpu MOUSE_BOARD_DIR=build/nano20k_mouse_verified
+  make test_mouse_board
+  make build_tang_nano_20k_mouse MOUSE_BOARD_DIR=build/nano20k_mouse_verified
+MOUSE_OPEN_BIN selecciona la OSS CAD Suite; MOUSE_YOSYS, MOUSE_NEXTPNR y
+MOUSE_PACK pueden sobrescribirse. Predeterminado: instalacion descubierta
+bajo $HOME/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/bin.
+Ninguno de estos objetivos programa la FPGA ni escribe flash.
+
+Resultados conservados bajo rtl/build/nano20k_mouse_verified
+- soc_mouse_tang_nano_20k.fs: bitstream generado.
+- firmware/mouse.elf, mouse.map, mouse.lst, mouse.bin y lib/libfemtorv.a.
+- firmware.hex: misma imagen que rtl/firmware.hex.
+- firmware.before_mouse.hex: respaldo previo a sustituir la imagen de prueba.
+- synth.log, pnr.log, timing.json, build.log y *_test.log.
+- docs/scene_3.png, scene_5.png, scene_12.png: capturas Firefox.
+
+Documentacion
+Desde raiz: docs/integracion_mouse_femtorv.html, 13 escenas.
+Reutiliza SVG, CSS, distribucion y controles de las referencias; no cambia
+periferico_mapeado.html, soc_acceso_periferico.html ni la guia de teclado.
+Verificado en Firefox real: 13 escenas, contador, codigo y resaltado,
+Anterior/Siguiente/Inicio/Reproducir/Pausa; IDs unicos y enlaces locales
+existentes. Sin desbordamiento de pagina a 1440 ni a 500 px; esquemas/tablas
+con scroll propio. CSS respeta prefers-reduced-motion. Capturas contrastadas
+con ambas referencias. Representa un recorrido logico, no ciclos medidos.
+
+Limites pendientes
+No se ha cargado SRAM, escrito flash ni probado hardware fisico.
+Verificar el cableado 73/74 y pull-ups externos compatibles con 3.3 V.
+Tras reset, activar S2 cuando el mouse este listo; no hay auto-INIT.
+El nucleo presupone mouse de 4 bytes; no valida ACK/BAT/ID, paridad ni overflow,
+ni implementa timeout, reintento o FIFO. Se conserva el alcance del ZIP.
+El programa informa cambios de OUT, no cada paquete; UART bloquea y puede
+perder cambios. Un valor de movimiento retenido no significa movimiento actual.
+La sintesis reporta avisos previos de anchos en el panel y buses sin driver de
+perifericos deshabilitados. No se cambiaron esos bloques ajenos a esta tarea.
+Las advertencias genericas de triestado requieren validacion fisica; el flujo
+Gowin completo termino y paso el objetivo temporal sin timing-allow-fail.

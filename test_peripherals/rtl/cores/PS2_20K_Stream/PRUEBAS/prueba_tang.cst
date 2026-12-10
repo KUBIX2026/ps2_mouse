@@ -1,0 +1,27 @@
+// Tang Nano 20K  (GW2AR-LV18QN88)
+IO_LOC "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE;
+
+// Boton S1 = reset
+IO_LOC "btn_rst" 88;
+IO_PORT "btn_rst" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+
+// LEDs (activos en bajo): LED_MODE=0: X+, X-, Y+, Y-, Z+, Z-; LED_MODE=1: L, R, X+, X-, Z+, Z-
+IO_LOC "led[0]" 15;
+IO_LOC "led[1]" 16;
+IO_LOC "led[2]" 17;
+IO_LOC "led[3]" 18;
+IO_LOC "led[4]" 19;
+IO_LOC "led[5]" 20;
+IO_PORT "led[0]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led[1]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led[2]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led[3]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led[4]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "led[5]" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+
+// PS/2  -> CAMBIA ESTOS DOS PINES por los del header que uses (verifica en el pinout de tu placa)
+IO_LOC "ps2_clk"  73;
+IO_LOC "ps2_data" 74;
+IO_PORT "ps2_clk"  IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "ps2_data" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

@@ -1,0 +1,120 @@
+Archive member included to satisfy reference by file (symbol)
+
+/home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+                              /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o (print_string)
+/home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+                              /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o (hw_mouse_read)
+/home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(uart.o)
+                              /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o) (putchar)
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+ .data          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+ .bss           0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+ .riscv.attributes
+                0x00000000       0x1a /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+ .text          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ .data          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ .bss           0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ .comment       0x00000000       0x23 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ .riscv.attributes
+                0x00000000       0x1c /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ .text          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .data          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .bss           0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .text.puts     0x00000000       0x2c /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .text.print_dec
+                0x00000000       0xa0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .rodata.print_hex_digits.str1.4
+                0x00000000       0x11 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .text.print_hex_digits
+                0x00000000       0x64 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .text.print_hex
+                0x00000000        0xc /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .comment       0x00000000       0x23 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .riscv.attributes
+                0x00000000       0x1c /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+ .text          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .data          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .bss           0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .text.hw_mouse_write
+                0x00000000       0x14 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .text.hw_mouse_done
+                0x00000000       0x10 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .comment       0x00000000       0x23 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .riscv.attributes
+                0x00000000       0x1c /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+ .data          0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(uart.o)
+ .bss           0x00000000        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(uart.o)
+ .riscv.attributes
+                0x00000000       0x1a /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(uart.o)
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+BRAM             0x00000000         0x00001000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+
+.text           0x00000000      0x2e5
+ *(.text.start)
+ .text.start    0x00000000       0x34 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+                0x00000000                _start
+ *(.text .text.*)
+ .text.startup.main
+                0x00000034      0x18c /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+                0x00000034                main
+ .text.print_string
+                0x000001c0       0x38 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(print.o)
+                0x000001c0                print_string
+ .text.hw_mouse_read
+                0x000001f8       0x14 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+                0x000001f8                hw_mouse_read
+ .text.hw_mouse_out
+                0x0000020c       0x10 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+                0x0000020c                hw_mouse_out
+ .text.hw_mouse_set_init
+                0x0000021c       0x10 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+                0x0000021c                hw_mouse_set_init
+ .text.hw_mouse_get_init
+                0x0000022c       0x10 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(hwmouse.o)
+                0x0000022c                hw_mouse_get_init
+ .text          0x0000023c       0x58 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a(uart.o)
+                0x0000023c                putchar
+                0x00000264                getchar
+ *(.rodata .rodata.* .srodata .srodata.*)
+ .rodata.main.str1.4
+                0x00000294       0x3d /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+ *fill*         0x000002d1        0x3 
+ .rodata.hex.1  0x000002d4       0x11 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+
+.rela.dyn       0x000002e8        0x0
+ .rela.text.start
+                0x000002e8        0x0 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+
+.data           0x000002e8        0x9
+                0x000002e8                        . = ALIGN (0x4)
+ *(.data .data.* .sdata .sdata.*)
+ .data.line.0   0x000002e8        0x9 /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+
+.bss            0x000002f1        0x3
+                0x000002f4                        . = ALIGN (0x4)
+ *fill*         0x000002f1        0x3 
+                0x000002f4                        __bss_start = .
+ *(.bss .bss.* .sbss .sbss.*)
+ *(COMMON)
+                0x000002f4                        . = ALIGN (0x4)
+                0x000002f4                        __bss_end = .
+                0x00000001                        ASSERT ((__bss_end <= 0xf00), PS2 firmware leaves less than 256 bytes for the stack)
+
+/DISCARD/
+ *(.comment)
+ *(.riscv.attributes)
+ *(.eh_frame*)
+LOAD /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/start.o
+LOAD /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/test_mouse.o
+LOAD /home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/lib/libfemtorv.a
+OUTPUT(/home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_5/firmware/mouse.elf elf32-littleriscv)

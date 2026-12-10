@@ -1,0 +1,18 @@
+// Nano 20K: reloj FPGA 27 MHz. UART desde perspectiva de FPGA.
+// Referencia: sipeed_tang_nano_20k.cst y esquema Sipeed 3920.
+IO_LOC "clk" 4;
+IO_PORT "clk" IO_TYPE=LVCMOS33;
+IO_LOC "btn_rst" 88;
+IO_PORT "btn_rst" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;
+// S2 libre: INIT se controla por MMIO.
+IO_LOC "RXD" 70;
+IO_PORT "RXD" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC "TXD" 69;
+IO_PORT "TXD" IO_TYPE=LVCMOS33;
+IO_LOC "LEDS" 15;
+IO_PORT "LEDS" IO_TYPE=LVCMOS33;
+// Pines conservados del ZIP; requieren pull-ups externos compatibles con 3.3V.
+IO_LOC "mouse_clk" 73;
+IO_LOC "mouse_data" 74;
+IO_PORT "mouse_clk" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;
+IO_PORT "mouse_data" IO_TYPE=LVCMOS33 PULL_MODE=NONE DRIVE=8;

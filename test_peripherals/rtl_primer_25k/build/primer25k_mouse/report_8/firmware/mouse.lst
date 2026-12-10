@@ -1,0 +1,228 @@
+
+/home/mayo/digital_UN-main_experimentos_mouse/basic_circuits/test_peripherals/rtl_primer_25k/build/primer25k_mouse/report_8/firmware/mouse.elf:     file format elf32-littleriscv
+
+
+Disassembly of section .text:
+
+00000000 <_start>:
+   0:	00001137          	lui	sp,0x1
+   4:	004001b7          	lui	gp,0x400
+   8:	00000297          	auipc	t0,0x0
+   c:	2e828293          	addi	t0,t0,744 # 2f0 <__bss_end>
+  10:	00000317          	auipc	t1,0x0
+  14:	2e030313          	addi	t1,t1,736 # 2f0 <__bss_end>
+
+00000018 <clear_bss>:
+  18:	0062f863          	bgeu	t0,t1,28 <call_main>
+  1c:	0002a023          	sw	zero,0(t0)
+  20:	00428293          	addi	t0,t0,4
+  24:	ff5ff06f          	j	18 <clear_bss>
+
+00000028 <call_main>:
+  28:	00000097          	auipc	ra,0x0
+  2c:	00c080e7          	jalr	12(ra) # 34 <main>
+
+00000030 <halt>:
+  30:	0000006f          	j	30 <halt>
+
+00000034 <main>:
+  34:	fc010113          	addi	sp,sp,-64 # fc0 <__bss_end+0xcd0>
+  38:	00000513          	li	a0,0
+  3c:	02112e23          	sw	ra,60(sp)
+  40:	02812c23          	sw	s0,56(sp)
+  44:	02912a23          	sw	s1,52(sp)
+  48:	03212823          	sw	s2,48(sp)
+  4c:	03312623          	sw	s3,44(sp)
+  50:	03412423          	sw	s4,40(sp)
+  54:	03512223          	sw	s5,36(sp)
+  58:	03612023          	sw	s6,32(sp)
+  5c:	01712e23          	sw	s7,28(sp)
+  60:	01812c23          	sw	s8,24(sp)
+  64:	01912a23          	sw	s9,20(sp)
+  68:	01a12823          	sw	s10,16(sp)
+  6c:	01b12623          	sw	s11,12(sp)
+  70:	00000097          	auipc	ra,0x0
+  74:	1a8080e7          	jalr	424(ra) # 218 <hw_mouse_set_init>
+  78:	00000537          	lui	a0,0x0
+  7c:	29050513          	addi	a0,a0,656 # 290 <getchar+0x30>
+  80:	00000097          	auipc	ra,0x0
+  84:	13c080e7          	jalr	316(ra) # 1bc <print_string>
+  88:	00100513          	li	a0,1
+  8c:	00000097          	auipc	ra,0x0
+  90:	18c080e7          	jalr	396(ra) # 218 <hw_mouse_set_init>
+  94:	00000097          	auipc	ra,0x0
+  98:	194080e7          	jalr	404(ra) # 228 <hw_mouse_get_init>
+  9c:	00100793          	li	a5,1
+  a0:	0cf50263          	beq	a0,a5,164 <main+0x130>
+  a4:	00000537          	lui	a0,0x0
+  a8:	2c050513          	addi	a0,a0,704 # 2c0 <getchar+0x60>
+  ac:	00000097          	auipc	ra,0x0
+  b0:	110080e7          	jalr	272(ra) # 1bc <print_string>
+  b4:	0000006f          	j	b4 <main+0x80>
+  b8:	000c0493          	mv	s1,s8
+  bc:	00048c13          	mv	s8,s1
+  c0:	01800513          	li	a0,24
+  c4:	00000097          	auipc	ra,0x0
+  c8:	130080e7          	jalr	304(ra) # 1f4 <hw_mouse_read>
+  cc:	00050493          	mv	s1,a0
+  d0:	03850a63          	beq	a0,s8,104 <main+0xd0>
+  d4:	00000097          	auipc	ra,0x0
+  d8:	134080e7          	jalr	308(ra) # 208 <hw_mouse_out>
+  dc:	00050913          	mv	s2,a0
+  e0:	01800513          	li	a0,24
+  e4:	00000097          	auipc	ra,0x0
+  e8:	110080e7          	jalr	272(ra) # 1f4 <hw_mouse_read>
+  ec:	fca496e3          	bne	s1,a0,b8 <main+0x84>
+  f0:	00090463          	beqz	s2,f8 <main+0xc4>
+  f4:	0ba90663          	beq	s2,s10,1a0 <main+0x16c>
+  f8:	01203cb3          	snez	s9,s2
+  fc:	00090d13          	mv	s10,s2
+ 100:	00000a93          	li	s5,0
+ 104:	0009a783          	lw	a5,0(s3)
+ 108:	2007f793          	andi	a5,a5,512
+ 10c:	fa0798e3          	bnez	a5,bc <main+0x88>
+ 110:	0b741063          	bne	s0,s7,1b0 <main+0x17c>
+ 114:	fa0c84e3          	beqz	s9,bc <main+0x88>
+ 118:	004d5793          	srli	a5,s10,0x4
+ 11c:	0ff7f793          	zext.b	a5,a5
+ 120:	00fb07b3          	add	a5,s6,a5
+ 124:	0007c783          	lbu	a5,0(a5)
+ 128:	00000413          	li	s0,0
+ 12c:	00000c93          	li	s9,0
+ 130:	00fa0223          	sb	a5,4(s4)
+ 134:	00fd7793          	andi	a5,s10,15
+ 138:	00fb07b3          	add	a5,s6,a5
+ 13c:	0007c783          	lbu	a5,0(a5)
+ 140:	00fa02a3          	sb	a5,5(s4)
+ 144:	008a07b3          	add	a5,s4,s0
+ 148:	0007c783          	lbu	a5,0(a5)
+ 14c:	00140413          	addi	s0,s0,1
+ 150:	00fda023          	sw	a5,0(s11)
+ 154:	00100793          	li	a5,1
+ 158:	00f9a023          	sw	a5,0(s3)
+ 15c:	0009a023          	sw	zero,0(s3)
+ 160:	f5dff06f          	j	bc <main+0x88>
+ 164:	004009b7          	lui	s3,0x400
+ 168:	00000a37          	lui	s4,0x0
+ 16c:	00400db7          	lui	s11,0x400
+ 170:	00000b37          	lui	s6,0x0
+ 174:	00800413          	li	s0,8
+ 178:	00000c93          	li	s9,0
+ 17c:	00000a93          	li	s5,0
+ 180:	00000d13          	li	s10,0
+ 184:	00000c13          	li	s8,0
+ 188:	01098993          	addi	s3,s3,16 # 400010 <IO_BASE+0x10>
+ 18c:	00800b93          	li	s7,8
+ 190:	2e4a0a13          	addi	s4,s4,740 # 2e4 <line.0>
+ 194:	008d8d93          	addi	s11,s11,8 # 400008 <IO_BASE+0x8>
+ 198:	2d0b0b13          	addi	s6,s6,720 # 2d0 <hex.1>
+ 19c:	f25ff06f          	j	c0 <main+0x8c>
+ 1a0:	001a8a93          	addi	s5,s5,1
+ 1a4:	f77a90e3          	bne	s5,s7,104 <main+0xd0>
+ 1a8:	00100c93          	li	s9,1
+ 1ac:	f55ff06f          	j	100 <main+0xcc>
+ 1b0:	00700793          	li	a5,7
+ 1b4:	f887f8e3          	bgeu	a5,s0,144 <main+0x110>
+ 1b8:	f05ff06f          	j	bc <main+0x88>
+
+000001bc <print_string>:
+ 1bc:	ff010113          	addi	sp,sp,-16
+ 1c0:	00812423          	sw	s0,8(sp)
+ 1c4:	00112623          	sw	ra,12(sp)
+ 1c8:	00050413          	mv	s0,a0
+ 1cc:	00044503          	lbu	a0,0(s0)
+ 1d0:	00051a63          	bnez	a0,1e4 <print_string+0x28>
+ 1d4:	00c12083          	lw	ra,12(sp)
+ 1d8:	00812403          	lw	s0,8(sp)
+ 1dc:	01010113          	addi	sp,sp,16
+ 1e0:	00008067          	ret
+ 1e4:	00000097          	auipc	ra,0x0
+ 1e8:	054080e7          	jalr	84(ra) # 238 <putchar>
+ 1ec:	00140413          	addi	s0,s0,1
+ 1f0:	fddff06f          	j	1cc <print_string+0x10>
+
+000001f4 <hw_mouse_read>:
+ 1f4:	ffc57513          	andi	a0,a0,-4
+ 1f8:	004907b7          	lui	a5,0x490
+ 1fc:	00a787b3          	add	a5,a5,a0
+ 200:	0007a503          	lw	a0,0(a5) # 490000 <IO_BASE+0x90000>
+ 204:	00008067          	ret
+
+00000208 <hw_mouse_out>:
+ 208:	004907b7          	lui	a5,0x490
+ 20c:	0107a503          	lw	a0,16(a5) # 490010 <IO_BASE+0x90010>
+ 210:	0ff57513          	zext.b	a0,a0
+ 214:	00008067          	ret
+
+00000218 <hw_mouse_set_init>:
+ 218:	00a03533          	snez	a0,a0
+ 21c:	004907b7          	lui	a5,0x490
+ 220:	00a7a623          	sw	a0,12(a5) # 49000c <IO_BASE+0x9000c>
+ 224:	00008067          	ret
+
+00000228 <hw_mouse_get_init>:
+ 228:	004907b7          	lui	a5,0x490
+ 22c:	00c7a503          	lw	a0,12(a5) # 49000c <IO_BASE+0x9000c>
+ 230:	00157513          	andi	a0,a0,1
+ 234:	00008067          	ret
+
+00000238 <putchar>:
+ 238:	00a1a423          	sw	a0,8(gp) # 400008 <IO_BASE+0x8>
+ 23c:	00100293          	li	t0,1
+ 240:	0051a823          	sw	t0,16(gp)
+ 244:	00000293          	li	t0,0
+ 248:	0051a823          	sw	t0,16(gp)
+ 24c:	20000293          	li	t0,512
+ 250:	0101a303          	lw	t1,16(gp)
+ 254:	00537333          	and	t1,t1,t0
+ 258:	fe031ce3          	bnez	t1,250 <putchar+0x18>
+ 25c:	00008067          	ret
+
+00000260 <getchar>:
+ 260:	0101a503          	lw	a0,16(gp)
+ 264:	10057293          	andi	t0,a0,256
+ 268:	fe028ce3          	beqz	t0,260 <getchar>
+ 26c:	0081a503          	lw	a0,8(gp)
+ 270:	0ff57513          	zext.b	a0,a0
+ 274:	00200293          	li	t0,2
+ 278:	0051a823          	sw	t0,16(gp)
+ 27c:	00000293          	li	t0,0
+ 280:	0051a823          	sw	t0,16(gp)
+ 284:	00a00293          	li	t0,10
+ 288:	fc550ce3          	beq	a0,t0,260 <getchar>
+ 28c:	00008067          	ret
+ 290:	4f4d                	.insn	2, 0x4f4d
+ 292:	5355                	.insn	2, 0x5355
+ 294:	2045                	.insn	2, 0x2045
+ 296:	3030                	.insn	2, 0x3030
+ 298:	3934                	.insn	2, 0x3934
+ 29a:	3030                	.insn	2, 0x3030
+ 29c:	3030                	.insn	2, 0x3030
+ 29e:	203a                	.insn	2, 0x203a
+ 2a0:	4e49                	.insn	2, 0x4e49
+ 2a2:	5449                	.insn	2, 0x5449
+ 2a4:	7020                	.insn	2, 0x7020
+ 2a6:	4320726f          	jal	tp,76d8 <IO_HW_CONFIG_RAM+0x56d8>
+ 2aa:	202c                	.insn	2, 0x202c
+ 2ac:	6c75                	.insn	2, 0x6c75
+ 2ae:	6974                	.insn	2, 0x6974
+ 2b0:	6f6d                	.insn	2, 0x6f6d
+ 2b2:	7020                	.insn	2, 0x7020
+ 2b4:	7161                	.insn	2, 0x7161
+ 2b6:	6575                	.insn	2, 0x6575
+ 2b8:	6574                	.insn	2, 0x6574
+ 2ba:	0a0d                	.insn	2, 0x0a0d
+ 2bc:	0000                	.insn	2, 0x
+ 2be:	0000                	.insn	2, 0x
+ 2c0:	5245                	.insn	2, 0x5245
+ 2c2:	4f52                	.insn	2, 0x4f52
+ 2c4:	2052                	.insn	2, 0x2052
+ 2c6:	4e49                	.insn	2, 0x4e49
+ 2c8:	5449                	.insn	2, 0x5449
+ 2ca:	0a0d                	.insn	2, 0x0a0d
+ 2cc:	0000                	.insn	2, 0x
+	...
+
+000002d0 <hex.1>:
+ 2d0:	3130 3332 3534 3736 3938 4241 4443 4645     0123456789ABCDEF
+	...
