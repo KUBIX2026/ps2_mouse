@@ -429,6 +429,11 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
 <img src="imagenes/flujoMOStoNES.svg" width="400" alt="Funcionamiento de la escritura de datos en el proyecto">
 <img src="Diagramas/DiagramadeBloquesMOStoNES.drawio.svg" width="600" alt="Bloques del controlador de la escritura de datos">
 
+### Diagrama de estado del módulo de Escritura
+
+<img src="Diagrama de Estados - ESCRITURA.svg" width="400" alt="Diagrama de estado del módulo de Escritura">
+
+
 ### Periferico para el procesador 
 
 El rango de memoria asignado para este dispositivo es `0x440000 - 0x44FFFF`.
