@@ -431,7 +431,7 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
 
 ### Diagrama de estado del módulo de Escritura
 
-<img src="Diagramas/Diagrama de Estados - ESCRITURA.svg" width="400" alt="Diagrama de estado del módulo de Escritura">
+<img src="Diagramas/Diagrama de Estados - ESCRITURA.svg" width="800" alt="Diagrama de estado del módulo de Escritura">
 
 
 ### Periferico para el procesador 
