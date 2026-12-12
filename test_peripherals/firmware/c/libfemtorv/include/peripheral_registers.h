@@ -213,7 +213,7 @@
 #define MOUSE_INIT_MASK 1u
 #define MOUSE_OUT 0x10u
 #define MOUSE_DONE 0x14u
-#define MOUSE_PACKET_COUNT 0x18u /* R: paquetes completos en la variante 25K. */
+#define MOUSE_PACKET_COUNT 0x18u /* Solo lectura, 32 bits, reset 0 (Primer 25K). */
 #define MOUSE_OUT_MASK 0xffu
 #define MOUSE_DONE_MASK 1u
 #define MOUSE_LEFT (1u << 0)

@@ -4,43 +4,6 @@ Este tutorial instala **Yosys + nextpnr-himbaechel + Apycula + openFPGALoader** 
 
 Dirigido a Debian/Ubuntu y derivados con compilador C++17. Las instrucciones crean una instalación independiente bajo `$HOME`, sin reemplazar las herramientas de otros proyectos.
 
-## Diagnóstico UART del mouse PS/2 en Tang Primer 25K
-
-El registro de solo lectura `MOUSE_PACKET_COUNT` (`0x00490018`) cuenta
-paquetes completos, incluidos los que dejan el mismo `OUT`. Es de 32 bits y
-se pone a cero con el reset del SoC.
-
-| `MOUSE_REPORT_EVERY` | Cuándo se imprime `OUT=xx` | Seis paquetes iguales desde el arranque |
-|---|---|---|
-| `0` | Al cambiar a un `OUT` distinto de cero | 1 línea para los paquetes con `OUT=01` |
-| `1` | Con el primer valor distinto de cero, con cada cambio a otro valor distinto de cero y con cada repetición consecutiva | 6 líneas |
-| `2` | Con el primer valor distinto de cero, con cada cambio a otro valor distinto de cero y cada 2 repeticiones consecutivas | 3 líneas |
-| `3` | Con el primer valor distinto de cero, con cada cambio a otro valor distinto de cero y cada 3 repeticiones consecutivas | 2 líneas |
-| `4` a `10` | Con cada cambio a un valor distinto de cero y cada N repeticiones consecutivas | 2 líneas con N=4 o 5, 1 línea con N=6 a 10 |
-
-Cada cambio inicia un nuevo conteo de repeticiones. `OUT=00` indica que el
-paquete no tiene movimiento ni botones activos. Se cuenta como paquete
-completo y corta la racha, sin generar una línea. En reposo tampoco aparecen
-líneas adicionales. Si se acumulan varios reportes mientras la UART está
-ocupada, al terminar la línea en curso se transmite una sola línea pendiente
-con el último `OUT`. La consola usa 57600 baudios, 8N1.
-
-Desde `basic_circuits/test_peripherals/rtl_primer_25k`, selecciona el valor
-en la línea de comandos. Elige cualquier entero de 0 a 10 según el modo deseado.
-Para cambiar el valor predeterminado, edita `MOUSE_REPORT_EVERY ?= 8` en el
-`Makefile` de ese mismo directorio, en la sección Primer 25K con mouse.
-
-```sh
-make test_primer_25k_mouse MOUSE_REPORT_EVERY=2
-make build_tang_primer_25k_mouse MOUSE_REPORT_EVERY=2
-```
-
-La construcción usa el compilador de RISC-V y las herramientas abiertas de
-Gowin (`MOUSE_YOSYS`, `MOUSE_NEXTPNR` y `MOUSE_PACK`). El bitstream queda en
-`build/primer25k_mouse/report_2/soc_mouse_tang_primer_25k.fs`, en el
-subdirectorio correspondiente al valor elegido. El objetivo `build` genera el
-archivo sin programar la placa.
-
 ## Proyecto PS/2 — Tang Nano 9K
 
 El SoC ejecuta `firmware/c/test_ps2.c`: lee los ocho botones del periférico
@@ -339,3 +302,28 @@ El target usa `openFPGALoader --cable ft232RL --pins TXD:CTS:DTR:RXD --write-sra
 - [openFPGALoader: FT232R en bitbang](https://trabucayre.github.io/openFPGALoader/guide/advanced.html).
 
 Revisión del tutorial: 2026-10-13. Versiones y opciones contrastadas con las herramientas y fuentes locales. **No se ejecutó una instalación limpia completa para validar todos los pasos del tutorial.** La compilación/colocación del SoC EQ144 se comprobó durante la preparación; eso no implica validación de programación, revisión física del chip ni funcionamiento del SoC en hardware.
+
+## Reporte UART del mouse en Primer 25K
+
+Desde `basic_circuits/test_peripherals/rtl_primer_25k`, elija un entero de
+0 a 10 con `MOUSE_REPORT_EVERY`. Con `0`, el firmware imprime cuando cambia
+`OUT`, como en la imagen incluida. Con `1` a `10`, imprime el último
+`OUT` cada N paquetes completos, aunque el valor sea igual al anterior.
+
+```sh
+make build_tang_primer_25k_mouse MOUSE_REPORT_EVERY=10
+make test_primer_25k_mouse MOUSE_REPORT_EVERY=10
+```
+
+El primer comando recompila el firmware y genera el bitstream en
+`build/primer25k_mouse/report-10/`. Pase el mismo valor al objetivo
+`configure_tang_primer_25k_mouse` para compilar y cargar esa configuración
+en SRAM. El segundo comando simula 30 paquetes idénticos y comprueba las
+líneas `OUT=` y el reposo. Con la UART disponible, N=2, N=3 y N=10
+producen 15, 10 y 3 líneas, respectivamente.
+
+Si llegan varios grupos completos mientras se imprime, el firmware emite
+una sola línea con el último `OUT` y conserva los paquetes sobrantes para
+el siguiente grupo. El registro MMIO de solo lectura `MOUSE_PACKET_COUNT`
+(`0x00490018`) tiene 32 bits, aumenta una vez por paquete completo y vuelve
+a cero con el reset.

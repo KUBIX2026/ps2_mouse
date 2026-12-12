@@ -76,17 +76,16 @@ panel_firmware:
 	cp "$(PANEL_BUILD_DIR)/firmware.hex" ../../rtl/firmware.hex
 
 MOUSE_FW_DIR ?= build/mouse
+MOUSE_FW_DEST ?= ../../rtl/firmware.hex
 MOUSE_REPORT_EVERY ?= 0
-.PHONY: mouse_firmware mouse_firmware_image
-mouse_firmware: mouse_firmware_image
-	cp "$(MOUSE_FW_DIR)/firmware.hex" ../../rtl/firmware.hex
-
-mouse_firmware_image: test_mouse.c ps2_start.S ps2_linker.ld
+.PHONY: mouse_firmware
+mouse_firmware: test_mouse.c ps2_start.S ps2_linker.ld
 	mkdir -p "$(MOUSE_FW_DIR)"
 	$(MAKE) -C libfemtorv mouse_library MOUSE_LIB_DIR="$(abspath $(MOUSE_FW_DIR)/lib)"
-	$(CC) $(PS2_CFLAGS) -DMOUSE_REPORT_EVERY=$(MOUSE_REPORT_EVERY) -c test_mouse.c -o "$(MOUSE_FW_DIR)/test_mouse.o"
+	$(CC) $(PS2_CFLAGS) -DMOUSE_REPORT_EVERY="$(MOUSE_REPORT_EVERY)" -c test_mouse.c -o "$(MOUSE_FW_DIR)/test_mouse.o"
 	$(AS) $(AFLAGS) ps2_start.S -o "$(MOUSE_FW_DIR)/start.o"
-	$(LD) -m elf32lriscv --no-relax --gc-sections --print-memory-usage -T ps2_linker.ld -Map "$(MOUSE_FW_DIR)/mouse.map" -o "$(MOUSE_FW_DIR)/mouse.elf" "$(MOUSE_FW_DIR)/start.o" "$(MOUSE_FW_DIR)/test_mouse.o" "$(MOUSE_FW_DIR)/lib/libfemtorv.a"
+	$(LD) -m elf32lriscv --no-relax --gc-sections --print-memory-usage -T ps2_linker.ld -Map "$(MOUSE_FW_DIR)/mouse.map" -o "$(MOUSE_FW_DIR)/mouse.elf" "$(MOUSE_FW_DIR)/start.o" "$(MOUSE_FW_DIR)/test_mouse.o" "$(MOUSE_FW_DIR)/lib/libfemtorv.a" "$$($(CC) $(AFLAGS) -print-libgcc-file-name)"
 	$(OBJDUMP) -d "$(MOUSE_FW_DIR)/mouse.elf" > "$(MOUSE_FW_DIR)/mouse.lst"
 	$(OBJCOPY) -O binary "$(MOUSE_FW_DIR)/mouse.elf" "$(MOUSE_FW_DIR)/mouse.bin"
 	python3 mouse_hex.py "$(MOUSE_FW_DIR)/mouse.bin" "$(MOUSE_FW_DIR)/firmware.hex"
+	cp "$(MOUSE_FW_DIR)/firmware.hex" "$(MOUSE_FW_DEST)"

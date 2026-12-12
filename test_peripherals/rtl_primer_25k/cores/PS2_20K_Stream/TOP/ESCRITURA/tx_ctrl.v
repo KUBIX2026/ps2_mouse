@@ -128,7 +128,7 @@ module tx_ctrl(clk, rst_n, tx_init, z, y, x, nedge, pedge,
             end
 
             S_INIT: begin
-                ld         = 1'bZZZ1;
+                ld         = 1'b1;
                 dec        = 1'b0;
                 sh         = 1'b0;
                 rst_sr     = 1'b1;

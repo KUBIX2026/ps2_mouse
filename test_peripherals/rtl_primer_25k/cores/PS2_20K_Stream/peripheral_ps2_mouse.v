@@ -54,10 +54,8 @@ module peripheral_ps2_mouse #(parameter CLK_MHZ = 50, parameter UMBRAL_XY = 0, p
       done_previous <= 1'b0;
     end else begin
       done_previous <= done;
-      if (done && !done_previous) begin
-        result <= out_RX;
-        packet_count <= packet_count + 32'd1;
-      end
+      if (done) result <= out_RX;
+      if (done && !done_previous) packet_count <= packet_count + 32'd1;
     end
   end
 

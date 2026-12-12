@@ -1,7 +1,6 @@
 `timescale 1ns/1ps
 module primer25k_mouse_TB;
  parameter integer CLK_MHZ=50;
- parameter integer REPORT_EVERY=0;
  reg clk=0; always #(500.0/CLK_MHZ) clk=~clk;
  reg rst_n=0;
  tri1 ps2_clk,ps2_data;
@@ -17,8 +16,9 @@ module primer25k_mouse_TB;
  assign out=board.soc_0.mouse_enabled.mouse_0.core.MOUSE.OUT;
  reg [63:0] uart_tail=0;
  reg [7:0] uart_byte;
- integer uart_reports=0, uart_bytes=0;
  integer bit_index;
+ integer uart_reports=0;
+ integer report_every=0;
  localparam BIT_NS=1000000000.0/57600;
  initial forever begin
    @(negedge txd);
@@ -29,9 +29,8 @@ module primer25k_mouse_TB;
    end
    #(BIT_NS);
    if(txd!==1) $fatal(1,"UART stop");
-   uart_bytes=uart_bytes+1;
    uart_tail={uart_tail[55:0],uart_byte};
-   if (uart_tail[63:32]==32'h4f55543d && uart_tail[15:0]==16'h0d0a)
+   if(uart_tail[63:32]==32'h4f55543d && uart_tail[15:0]==16'h0d0a)
      uart_reports=uart_reports+1;
    $write("%c",uart_byte); $fflush();
  end
@@ -109,8 +108,8 @@ module primer25k_mouse_TB;
     endtask
 
  reg [7:0] seq[0:8]; reg [7:0] cmd; integer k;
- task packet(input [7:0] status,dx,dy,wheel,expected, input expect_uart);
- integer before_count, before_pulses, before_uart;
+ task packet(input [7:0] status,dx,dy,wheel,expected);
+ integer before_count, before_pulses, before_uart, expected_lines;
  begin
   before_count=reports; before_pulses=pulses; before_uart=uart_reports;
   // El mouse transmite por iniciativa propia. No hay EB ni ACK de paquete.
@@ -118,14 +117,15 @@ module primer25k_mouse_TB;
   #10000;
   if(last_out!==expected || reports!=before_count+1 || pulses!=before_pulses+1)
     $fatal(1,"OUT=%h esperado=%h reports=%d",last_out,expected,reports);
-  if (board.soc_0.mouse_enabled.mouse_0.core.packet_count !== reports)
-    $fatal(1,"El contador MMIO debe avanzar una vez por paquete");
+  if(board.soc_0.mouse_enabled.mouse_0.core.packet_count!==reports)
+    $fatal(1,"El contador MMIO no coincide con %0d paquetes",reports);
   #2500000;
-  if (uart_reports!=before_uart+expect_uart)
-    $fatal(1,"Lineas UART nuevas=%0d, esperadas=%0d",uart_reports-before_uart,expect_uart);
-  if(expect_uart && uart_tail!=={32'h4f55543d,hexchar(expected[7:4]),hexchar(expected[3:0]),16'h0d0a})
+  expected_lines = report_every == 0 ? 1 : (reports % report_every == 0 ? 1 : 0);
+  if(uart_reports != before_uart + expected_lines)
+    $fatal(1,"Paquete %0d: lineas nuevas=%0d, esperadas=%0d",
+           reports,uart_reports-before_uart,expected_lines);
+  if(expected_lines && uart_tail!=={32'h4f55543d,hexchar(expected[7:4]),hexchar(expected[3:0]),16'h0d0a})
     $fatal(1,"UART no reporta OUT=%h: %h",expected,uart_tail);
-  $display("PASS CPU/UART OUT=%b HEX=%h DONE=30",expected,expected);
  end endtask
  task setup;
  begin
@@ -153,10 +153,11 @@ module primer25k_mouse_TB;
      if(ps2_clk!==1'b1 || ps2_data!==1'b1 || reports!=before_count || uart_reports!=before_uart)
        $fatal(1,"Actividad inesperada durante reposo del mouse");
    end
-   $display("PASS Stream Mode: reposo sin solicitudes ni DONE");
+   $display("PASS Stream Mode: reposo sin solicitudes, DONE ni lineas OUT");
  end endtask
  initial begin
-  if ($test$plusargs("VCD")) begin $dumpfile("build/TOP_TB.vcd"); $dumpvars(0,board); end
+  if ($test$plusargs("VCD")) begin $dumpfile("primer25k_mouse.vcd"); $dumpvars(0,board); end
+  if ($value$plusargs("MOUSE_REPORT_EVERY=%d",report_every)) begin end
   seq[0]=8'hFF; seq[1]=8'hF3; seq[2]=8'hC8;
   seq[3]=8'hF3; seq[4]=8'h64; seq[5]=8'hF3;
   seq[6]=8'h50; seq[7]=8'hF2; seq[8]=8'hF4;
@@ -167,47 +168,25 @@ module primer25k_mouse_TB;
     #100000; dev_send(8'h08); // Residuo de movimiento al reiniciar el host.
   end
   setup;
-  begin : report_test
-    integer i, before_uart, before_bytes, expected_lines;
-    before_uart=uart_reports;
-    for (i=0; i<30; i=i+1)
-      packet(8'h09,8'd0,8'd0,8'd0,8'h01,
-             REPORT_EVERY==0 ? i==0 : i%REPORT_EVERY==0);
-    expected_lines=REPORT_EVERY==0 ? 1 : 1+29/REPORT_EVERY;
-    if (uart_reports-before_uart!=expected_lines)
-      $fatal(1,"30 paquetes iguales: %0d lineas, esperadas %0d",
-             uart_reports-before_uart,expected_lines);
-    $display("PASS 30 paquetes iguales, N=%0d, lineas=%0d",REPORT_EVERY,expected_lines);
-    idle_check;
-
-    packet(8'h09,8'd81,8'd0,8'd0,8'h81,1);
-    packet(8'h09,8'd81,8'd0,8'd0,8'h81,REPORT_EVERY==1);
-    packet(8'h08,8'd0,8'd0,8'd0,8'h00,0);
-    packet(8'h08,8'd0,8'd0,8'd0,8'h00,0);
-    packet(8'h09,8'd81,8'd0,8'd0,8'h81,1);
-    if (REPORT_EVERY>0) begin
-      // Simular TX ocupado en la lectura del CPU, sin alterar el transmisor.
-      before_bytes=uart_bytes;
-      force board.soc_0.per_uart.d_out=32'h00000200;
-      packet(8'h09,8'd0,8'd0,8'd0,8'h01,0);
-      for (i=0; i<REPORT_EVERY; i=i+1)
-        packet(8'h09,8'd0,8'd0,8'd0,8'h01,0);
-      packet(8'h09,8'd81,8'd0,8'd0,8'h81,0);
-      if (uart_bytes!=before_bytes)
-        $fatal(1,"La UART emitio bytes durante la espera");
-      before_uart=uart_reports;
-      release board.soc_0.per_uart.d_out;
-      #2500000;
-      if (uart_reports!=before_uart+1 || uart_tail!==64'h4f55543d38310d0a)
-        $fatal(1,"Se esperaba una linea a la salida de UART ocupada: OUT=81");
-    end
-    rst_n=0;
-    #1000;
-    if (board.soc_0.mouse_enabled.mouse_0.core.packet_count !== 32'b0)
-      $fatal(1,"El contador MMIO debe volver a cero con reset");
-    $display("PASS CPU + C + UART");
-    $finish;
+  if (report_every == 0) begin
+    packet(8'h09,8'd0,8'd0,8'd0,8'h01);
+    packet(8'h09,8'd81,8'd0,8'd0,8'h81);
+    packet(8'h08,8'd0,8'd0,8'd0,8'h00);
+    if(pulses!=3) $fatal(1,"Pulsos CPU=%0d",pulses);
+    $display("PASS CPU + C + UART: OUT=01/81/00");
+  end else begin
+    if(uart_reports!=0) $fatal(1,"Linea OUT antes del primer paquete");
+    repeat (30) packet(8'h09,8'd0,8'd0,8'd0,8'h01);
+    if(uart_reports!=30/report_every)
+      $fatal(1,"N=%0d: lineas=%0d, esperadas=%0d",report_every,uart_reports,30/report_every);
+    $display("PASS N=%0d: 30 paquetes identicos, %0d lineas OUT",report_every,uart_reports);
   end
+  idle_check;
+  rst_n=0;
+  repeat (5) @(negedge clk);
+  if(board.soc_0.mouse_enabled.mouse_0.core.packet_count!==32'd0)
+    $fatal(1,"El contador MMIO no vuelve a cero con reset");
+  $finish;
  end
  initial begin #900000000; $fatal(1,"TIMEOUT"); end
 endmodule

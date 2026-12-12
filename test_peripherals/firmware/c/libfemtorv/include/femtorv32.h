@@ -69,7 +69,7 @@ extern void hw_ps2_write(uint32_t offset, uint32_t value);
 extern uint8_t hw_ps2_buttons(void);
 extern uint8_t hw_ps2_done(void);
 
-/* Mouse: offsets validos en bytes (MOUSE_INIT, MOUSE_OUT, MOUSE_DONE). */
+/* Mouse: offsets validos en bytes (MOUSE_INIT, MOUSE_OUT, MOUSE_DONE y MOUSE_PACKET_COUNT en Primer 25K). */
 extern uint32_t hw_mouse_read(uint32_t offset);
 /* INIT es escribible; escrituras a OUT/DONE se ignoran. */
 extern void hw_mouse_write(uint32_t offset, uint32_t value);

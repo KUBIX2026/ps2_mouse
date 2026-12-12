@@ -549,21 +549,36 @@ test_mouse_board: $(COMM_OBJS) $(MOUSE_TOP).v | led_panel_assets
 configure_tang_nano_20k: configure_tang_nano_20k_mouse
 configure_tang_nano_20k_mouse: build_tang_nano_20k_mouse
 	openFPGALoader --board tangnano20k --write-sram --bitstream $(MOUSE_BOARD_DIR)/$(MOUSE_TOP).fs
-# Primer 25K con mouse y firmware de prueba compilado para el modo elegido.
+# Primer 25K con mouse. Si se indica N, recompilar el firmware para esa variante.
 PRIMER_MOUSE_TOP = soc_mouse_tang_primer_25k
-MOUSE_REPORT_EVERY ?= 8
-PRIMER_MOUSE_DIR ?= build/primer25k_mouse/report_$(MOUSE_REPORT_EVERY)
+PRIMER_MOUSE_DIR ?= build/primer25k_mouse
+PRIMER_MOUSE_FIRMWARE = firmware.hex
+PRIMER_MOUSE_ASSETS = $(addprefix $(LED_PANEL_DIR)/,$(LED_PANEL_MEM_FILES))
+ifneq ($(origin MOUSE_REPORT_EVERY),undefined)
+ifeq ($(filter 0 1 2 3 4 5 6 7 8 9 10,$(MOUSE_REPORT_EVERY)),)
+$(error MOUSE_REPORT_EVERY debe ser un entero de 0 a 10)
+endif
+ifneq ($(words $(MOUSE_REPORT_EVERY)),1)
+$(error MOUSE_REPORT_EVERY debe ser un entero de 0 a 10)
+endif
+PRIMER_MOUSE_DIR = build/primer25k_mouse/report-$(MOUSE_REPORT_EVERY)
+PRIMER_MOUSE_FIRMWARE = $(PRIMER_MOUSE_DIR)/firmware.hex
+
+.PHONY: primer_mouse_firmware_force
+$(PRIMER_MOUSE_FIRMWARE): primer_mouse_firmware_force
+	$(MAKE) -C ../firmware/c mouse_firmware MOUSE_FW_DIR="$(abspath $(PRIMER_MOUSE_DIR)/firmware)" MOUSE_FW_DEST="$(abspath $@)"
+endif
+
 PRIMER_MOUSE_FS = $(PRIMER_MOUSE_DIR)/$(PRIMER_MOUSE_TOP).fs
 .PHONY: build_tang_primer_25k_mouse configure_tang_primer_25k_mouse flash_tang_primer_25k_mouse
 build_tang_primer_25k_mouse: $(PRIMER_MOUSE_FS)
 
-.PHONY: primer_mouse_firmware
-primer_mouse_firmware: $(addprefix $(LED_PANEL_DIR)/,$(LED_PANEL_MEM_FILES))
-	$(MAKE) -C ../firmware/c mouse_firmware_image MOUSE_REPORT_EVERY=$(MOUSE_REPORT_EVERY) MOUSE_FW_DIR="$(abspath $(PRIMER_MOUSE_DIR)/firmware)"
-	cp "$(PRIMER_MOUSE_DIR)/firmware/firmware.hex" "$(PRIMER_MOUSE_DIR)/firmware.hex"
-	cp $^ "$(PRIMER_MOUSE_DIR)/"
-
-$(PRIMER_MOUSE_FS): $(COMM_OBJS) $(PRIMER_MOUSE_TOP).v mouse_tang_primer_25k.cst sipeed_tang_primer_25k.sdc Makefile primer_mouse_firmware
+$(PRIMER_MOUSE_FS): $(COMM_OBJS) $(PRIMER_MOUSE_TOP).v $(PRIMER_MOUSE_FIRMWARE) mouse_tang_primer_25k.cst sipeed_tang_primer_25k.sdc $(PRIMER_MOUSE_ASSETS) Makefile
+	mkdir -p $(PRIMER_MOUSE_DIR)
+	cp $(PRIMER_MOUSE_ASSETS) $(PRIMER_MOUSE_DIR)/
+ifneq ($(PRIMER_MOUSE_FIRMWARE),$(PRIMER_MOUSE_DIR)/firmware.hex)
+	cp $(PRIMER_MOUSE_FIRMWARE) $(PRIMER_MOUSE_DIR)/firmware.hex
+endif
 	cd $(PRIMER_MOUSE_DIR) && "$(MOUSE_YOSYS)" -Q -T -q -l synth.log -p 'read_verilog $(abspath $(COMM_OBJS) $(PRIMER_MOUSE_TOP).v); synth_gowin -family gw5a -strict-gw5a-dffs -nolutram -top $(PRIMER_MOUSE_TOP) -json synth.json; check -assert'
 	"$(MOUSE_NEXTPNR)" --device GW5A-LV25MG121NC1/I0 --json $(PRIMER_MOUSE_DIR)/synth.json --write $(PRIMER_MOUSE_DIR)/pnr.json --sdc sipeed_tang_primer_25k.sdc --freq 50 --vopt cst=mouse_tang_primer_25k.cst --vopt i2c_as_gpio --vopt sspi_as_gpio --seed 1 --log $(PRIMER_MOUSE_DIR)/pnr.log
 	"$(MOUSE_PACK)" -d GW5A-25A --cpu_as_gpio --i2c_as_gpio --sspi_as_gpio --mspi_as_gpio --ready_as_gpio --done_as_gpio -o $@ $(PRIMER_MOUSE_DIR)/pnr.json
@@ -575,6 +590,11 @@ flash_tang_primer_25k_mouse: $(PRIMER_MOUSE_FS)
 	openFPGALoader -b tangprimer25k -f --verify $<
 
 .PHONY: test_primer_25k_mouse
-test_primer_25k_mouse: $(COMM_OBJS) $(PRIMER_MOUSE_TOP).v primer25k_mouse_TB.v | primer_mouse_firmware
-	iverilog -g2012 -s primer25k_mouse_TB -Pprimer25k_mouse_TB.REPORT_EVERY=$(MOUSE_REPORT_EVERY) -o $(PRIMER_MOUSE_DIR)/cpu.vvp $^
-	cd $(PRIMER_MOUSE_DIR) && vvp cpu.vvp $(PRIMER_MOUSE_SIM_ARGS)
+test_primer_25k_mouse: $(COMM_OBJS) $(PRIMER_MOUSE_TOP).v primer25k_mouse_TB.v $(PRIMER_MOUSE_FIRMWARE) $(PRIMER_MOUSE_ASSETS)
+	mkdir -p $(PRIMER_MOUSE_DIR)
+	cp $(PRIMER_MOUSE_ASSETS) $(PRIMER_MOUSE_DIR)/
+ifneq ($(PRIMER_MOUSE_FIRMWARE),$(PRIMER_MOUSE_DIR)/firmware.hex)
+	cp $(PRIMER_MOUSE_FIRMWARE) $(PRIMER_MOUSE_DIR)/firmware.hex
+endif
+	iverilog -g2012 -s primer25k_mouse_TB -o $(PRIMER_MOUSE_DIR)/cpu.vvp $(filter %.v,$^)
+	cd $(PRIMER_MOUSE_DIR) && vvp cpu.vvp +MOUSE_REPORT_EVERY=$(or $(MOUSE_REPORT_EVERY),0)
