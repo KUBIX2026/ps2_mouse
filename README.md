@@ -2,7 +2,9 @@
 
 #  Interfaz de Mouse PS/2
 
-## Índice
+La **Tang Primer 25K a 50 MHz** es la plataforma principal de integración con FemtoRV y KUBIX. La **Tang Nano 20K a 27 MHz** se utilizó durante el desarrollo para probar físicamente el controlador. Sus seis LED permitieron observar movimientos, rueda y clics en dos modos de prueba.
+
+[Compilación y pruebas en la Primer 25K](test_peripherals/rtl_primer_25k/Readme.md) · [Registros y lectura desde el juego](test_peripherals/rtl_primer_25k/cores/PS2_20K_Stream/README.md)
 
 ## Índice
 
@@ -347,58 +349,24 @@ El controlador conllevara principalmente 3 bloques, los cuales son:
 
 Donde se busca enviar desde un bloque de memoria de forma secuencial los comandos al bloque (TX), el cual al activarse realizara su respectivo envio al mouse. Despues sel set-up inicial, se activara de forma perpetua la recepcion de datos (RX), la cual debera llevar un proceso secuencial donde se deben leer los 4 bytes, los cuales seran convertidos a nuestra salida.
 
-#### Sobre la conversion de MOUSE a NES
+#### Conversión del mouse a controles NES
 
-Para la conversion de los datos, se opto por basarse en los signos de los movimientos X Y Z, junto al estado de los dos botones, esto para tener una salida directa sin necesidad de calculos para determinar que accion se esta ejerciendo.
+En la Primer 25K, MOStoNES evalúa cada paquete por separado. Para X e Y activa la dirección cuando la magnitud del eje supera 50. Para la rueda usa el signo del desplazamiento cuando es distinto de cero. Los clics se leen del primer byte.
 
-Una consideracion a tomar a partir del planteamiento anterior, fue la necesidad de determinar un estado donde no se realiza ningun input, aspecto el cual viene ligado a la sensibilidad de los mismos inputs, donde se opto por realizar un calculo independiente en X, Y, y Z, en el cual se debe pasar un cierto rango de desplazamiento para que el valor sea contado como un input, una solucion eficaz ante el problema de la sensibilidad del mouse, el cual detecta movimientos excesivamente pequeños, ademas de complementar el proceso de conversion planteado anteriormente.
+El byte `OUT` sigue la [sección 7 de nes_controller](https://github.com/KUBIX2026/nes_controller#7-interfaz-con-la-cpu). Cada bit activo vale 1 y se pueden combinar acciones. Por ejemplo, derecha y clic izquierdo producen `0x81`.
 
-Este proceso es la justificacion del por que se realiza un bloque de MOStoNES independiente a RX y TX.
+| Bit | Máscara | Acción NES | Entrada del mouse | Dato PS/2 |
+|---|---|---|---|---|
+| 7 | `0x80` | Derecha | Movimiento a la derecha | X positivo |
+| 6 | `0x40` | Izquierda | Movimiento a la izquierda | X negativo |
+| 5 | `0x20` | Abajo | Movimiento hacia abajo | Y negativo |
+| 4 | `0x10` | Arriba | Movimiento hacia arriba | Y positivo |
+| 3 | `0x08` | Start | Rueda hacia arriba | Z positivo |
+| 2 | `0x04` | Select | Rueda hacia abajo | Z negativo |
+| 1 | `0x02` | B | Clic derecho | Botón derecho |
+| 0 | `0x01` | A | Clic izquierdo | Botón izquierdo |
 
-#### Salida adaptada a un Control NES, basada en el OUTPUT del MOUSE
-
-<table>
-  <thead>
-    <tr>
-      <th></th>
-      <th>Bit 7</th>
-      <th>Bit 6</th>
-      <th>Bit 5</th>
-      <th>Bit 4</th>
-      <th>Bit 3</th>
-      <th>Bit 2</th>
-      <th>Bit 1</th>
-      <th>Bit 0</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><b>Botón</b></td>
-      <td>Derecha</td>
-      <td>Izquierda</td>
-      <td>Abajo</td>
-      <td>Arriba</td>
-      <td>Start</td>
-      <td>Select</td>
-      <td>B</td>
-      <td>A</td>
-    </tr>
-    <tr>
-      <td><b>OUT</b></td>
-      <td>~X sign bit</td>
-      <td>X sign bit</td>
-      <td>Y sign bit</td>
-      <td>~Y sign bit</td>
-      <td>Z sign bit</td>
-      <td>~Z sign bit</td>
-      <td>Right Btn</td>
-      <td>Left Btn</td>
-    </tr>
-  </tbody>
-</table>
----
-
-
+La columna de entrada indica el gesto previsto para el juego. La sección 7 define las máscaras NES. El signo de la rueda se comprueba por separado en `mtn_out.v` y en la simulación con Z = +1 y Z = −1. Para verificar el sentido físico del mouse conectado, gira la rueda en cada sentido sin mover el mouse ni pulsar botones y compara la UART con la tabla.
 
 ## Diagrama de flujo del raton
 
@@ -433,13 +401,15 @@ Este proceso es la justificacion del por que se realiza un bloque de MOStoNES in
 
 <img src="Diagramas/Diagrama de Estados - ESCRITURA.svg" width="800" alt="Diagrama de estado del módulo de Escritura">
 
-### Diagrama de estado del módulo de Escritura
+### Diagrama de estado del módulo de Lectura
 
 <img src="Diagramas/Diagrama de Estados - LECTURA.svg" width="800" alt="Diagrama de estado del módulo de Lectura">
 
 ### Periferico para el procesador 
 
-El rango de memoria asignado para este dispositivo es `0x440000 - 0x44FFFF`.
+En la implementación final de KUBIX, el mouse ocupa `0x440000–0x44FFFF`. El SoC de pruebas de este repositorio usa `0x00490000` como base para simulación y pruebas independientes.
+
+En la Primer 25K, `OUT` conserva el último paquete completo y el contador registra cuántos llegaron. El juego puede detectar un movimiento repetido aunque el byte sea idéntico. Consulta el [ejemplo de lectura](test_peripherals/rtl_primer_25k/cores/PS2_20K_Stream/README.md#lectura-desde-el-juego).
 
 
 

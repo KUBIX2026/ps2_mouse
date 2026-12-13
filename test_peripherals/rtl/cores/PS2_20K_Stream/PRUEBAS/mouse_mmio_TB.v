@@ -1,6 +1,6 @@
 `timescale 1ns/1ps
 module mouse_mmio_TB;
- parameter integer CLK_MHZ=50;
+ parameter integer CLK_MHZ=27;
  reg clk=0; always #(500.0/CLK_MHZ) clk=~clk;
  reg rst_n=0;
  reg ps2_init=0;
@@ -156,32 +156,17 @@ module mouse_mmio_TB;
   seq[6]=8'h50; seq[7]=8'hF2; seq[8]=8'hF4;
   #1000; if(dout!==0) $fatal(1,"reset d_out"); rst_n=1; bus_check(0);
   setup;
-  // Casos individuales: cada bit de salida y retorno a reposo.
-  packet(8'h09,8'd0,8'd0,8'd0,8'h01);
-  idle_check;
-  packet(8'h0A,8'd0,8'd0,8'd0,8'h02);
-  packet(8'h08,8'd1,8'd0,8'd0,8'h80);
-  packet(8'h18,8'hFF,8'd0,8'd0,8'h40);
-  packet(8'h08,8'd0,8'd1,8'd0,8'h10);
-  packet(8'h28,8'd0,8'hFF,8'd0,8'h20);
-  packet(8'h08,8'd0,8'd0,8'd1,8'h08);
-  packet(8'h08,8'd0,8'd0,8'hFF,8'h04);
-  packet(8'h08,8'd0,8'd0,8'd0,8'h00);
-  packet(8'h09,8'd1,8'd0,8'd0,8'h81);
-  packet(8'h38,8'hCD,8'hCD,8'hFD,8'h64);
-  packet(8'h0A,8'd0,8'd1,8'd1,8'h1A);
-  packet(8'h38,8'hFF,8'hCE,8'hFE,8'h64);
-  idle_check;
+  `include "PRUEBAS/mouse_packets.vh"
   // Reset externo en mitad de un paquete espontaneo (solo byte de estado).
   dev_send(8'h09);
-  if(reports!=13) $fatal(1,"DONE prematuro en paquete incompleto");
+  if(reports!=16) $fatal(1,"DONE prematuro en paquete incompleto");
   streaming=0; rst_n=0; ps2_init=0; #10000;
   if(out!==8'h00 || ps2_clk!==1'b1 || ps2_data!==1'b1) $fatal(1,"Reset no libera bus o limpia OUT");
   rst_n=1;
   setup;
   packet(8'h08,8'd0,8'd0,8'd0,8'h00);
-  if(pulses!=14) $fatal(1,"Pulsos verificados=%0d",pulses);
-  $display("PASS MMIO + TOP: 14 paquetes, 14 pulsos de 30 ciclos, setup tras reset e INIT"); $finish;
+  if(pulses!=17) $fatal(1,"Pulsos verificados=%0d",pulses);
+  $display("PASS MMIO + TOP: 17 paquetes, 17 pulsos de 30 ciclos, setup tras reset e INIT"); $finish;
  end
  initial begin #900000000; $fatal(1,"TIMEOUT"); end
 endmodule

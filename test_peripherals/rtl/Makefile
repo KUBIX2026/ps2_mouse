@@ -499,10 +499,10 @@ build_tang_primer_25k build_gw2ar_eq144 $(TCL_SCRIPT) $(top).qpf create_files cr
 MOUSE_DIR = cores/PS2_20K_Stream
 MOUSE_BUILD_DIR ?= build/ps2_mouse
 MOUSE_CLK_MHZ ?= 27
-.PHONY: test_ps2_mouse mouse_sources synth_ps2_mouse
-test_ps2_mouse:
-	$(MAKE) -C $(MOUSE_DIR) test CLK_MHZ=$(MOUSE_CLK_MHZ)
-	$(MAKE) -C $(MOUSE_DIR) test_mmio CLK_MHZ=$(MOUSE_CLK_MHZ)
+.PHONY: test_ps2_mouse mouse_sources synth_ps2_mouse test test_mmio sim sim_post_syn
+test test_mmio sim sim_post_syn:
+	$(MAKE) -C $(MOUSE_DIR) $@ CLK_MHZ=$(MOUSE_CLK_MHZ) MOUSE_OPEN_BIN="$(MOUSE_OPEN_BIN)"
+test_ps2_mouse: test test_mmio
 mouse_sources: $(MOUSE_RTL)
 $(MOUSE_RTL): $(MOUSE_DIR)/prepare_soc_sources.py $(wildcard $(MOUSE_DIR)/TOP/*.v $(MOUSE_DIR)/TOP/*/*.v) $(MOUSE_DIR)/peripheral_ps2_mouse.v
 	python3 $(MOUSE_DIR)/prepare_soc_sources.py $@
@@ -527,12 +527,16 @@ mouse_firmware:
 
 test_mouse_soc: $(COMM_OBJS) | led_panel_assets
 	mkdir -p $(MOUSE_BUILD_DIR)
-	iverilog -g2012 -s mouse_soc_TB -o $(MOUSE_BUILD_DIR)/soc.vvp $(COMM_OBJS) $(MOUSE_DIR)/PRUEBAS/mouse_soc_TB.v
+	iverilog -g2012 -I$(MOUSE_DIR) -s mouse_soc_TB -o $(MOUSE_BUILD_DIR)/soc.vvp $(COMM_OBJS) $(MOUSE_DIR)/PRUEBAS/mouse_soc_TB.v
 	vvp $(MOUSE_BUILD_DIR)/soc.vvp
 
-test_mouse_cpu: $(COMM_OBJS) mouse_firmware | led_panel_assets
+# Ejecutar el firmware de prueba sin sobrescribir la imagen de la placa.
+test_mouse_cpu: $(COMM_OBJS) | led_panel_assets
+	mkdir -p $(MOUSE_BUILD_DIR)/cpu
+	$(MAKE) -C ../firmware/c mouse_firmware MOUSE_FW_DIR="$(abspath $(MOUSE_BUILD_DIR)/cpu/firmware)" MOUSE_FW_DEST="$(abspath $(MOUSE_BUILD_DIR)/cpu/firmware.hex)"
+	cp $(LED_PANEL_MEM_FILES) $(MOUSE_BUILD_DIR)/cpu/
 	iverilog -g2012 -s mouse_cpu_TB -o $(MOUSE_BUILD_DIR)/cpu.vvp $(COMM_OBJS) $(MOUSE_DIR)/PRUEBAS/mouse_cpu_TB.v
-	vvp $(MOUSE_BUILD_DIR)/cpu.vvp
+	cd $(MOUSE_BUILD_DIR)/cpu && vvp ../cpu.vvp
 
 synth_tang_nano_20k_mouse: $(COMM_OBJS) mouse_firmware $(MOUSE_TOP).v mouse_tang_nano_20k.cst mouse_tang_nano_20k.sdc
 	@for file in $(LED_PANEL_MEM_FILES); do cp "$(LED_PANEL_DIR)/$$file" "$(MOUSE_BOARD_DIR)/$$file"; done

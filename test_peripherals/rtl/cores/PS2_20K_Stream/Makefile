@@ -1,7 +1,7 @@
 IVERILOG ?= iverilog
 VVP ?= vvp
 IVERILOG_FLAGS ?=
-CLK_MHZ ?= 50
+CLK_MHZ ?= 27
 TOP_RTL := $(sort $(shell find TOP -name '*.v'))
 .PHONY: test sim bit prog flash clean
 
@@ -50,3 +50,17 @@ test_mmio:
 	mkdir -p build
 	$(IVERILOG) -g2012 -s mouse_mmio_TB -Pmouse_mmio_TB.CLK_MHZ=$(CLK_MHZ) -o build/mmio_$(CLK_MHZ).vvp $(TOP_RTL) peripheral_ps2_mouse.v PRUEBAS/mouse_mmio_TB.v
 	$(VVP) build/mmio_$(CLK_MHZ).vvp
+
+# Netlist funcional con primitivas de la Nano 20K (sin retardos de ruta).
+MOUSE_OPEN_BIN ?= $(HOME)/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/bin
+YOSYS_DATA = $(shell "$(MOUSE_OPEN_BIN)/yosys-config" --datdir)
+POST_DIR := build/post_syn_$(CLK_MHZ)
+.PHONY: sim_post_syn
+sim_post_syn:
+	mkdir -p "$(POST_DIR)"
+	"$(MOUSE_OPEN_BIN)/yosys" -Q -q -l "$(POST_DIR)/yosys.log" -p 'read_verilog $(TOP_RTL); chparam -set CLK_MHZ $(CLK_MHZ) TOP; synth_gowin -noiopads -top TOP; check -assert; rename TOP mouse_post_syn; write_verilog -noattr $(POST_DIR)/TOP_netlist.v'
+	"$(MOUSE_OPEN_BIN)/verilator" --binary --timing -j 2 -Wno-fatal -DPOST_SYN \
+	    --top-module TOP_TB -GCLK_MHZ=$(CLK_MHZ) --Mdir "$(POST_DIR)/obj" \
+	    PRUEBAS/TOP_TB.v "$(POST_DIR)/TOP_netlist.v" \
+	    "$(YOSYS_DATA)/gowin/cells_sim.v" "$(YOSYS_DATA)/simcells.v"
+	"$(POST_DIR)/obj/VTOP_TB"

@@ -157,7 +157,7 @@ module mouse_cpu_TB;
   setup;
   // El protocolo completo se cubre en TOP_TB; aqui se verifica CPU + C + UART.
   packet(8'h09,8'd0,8'd0,8'd0,8'h01);
-  packet(8'h09,8'd1,8'd0,8'd0,8'h81);
+  packet(8'h09,8'd81,8'd0,8'd0,8'h81);
   packet(8'h08,8'd0,8'd0,8'd0,8'h00);
   if(pulses!=3) $fatal(1,"Pulsos CPU=%0d",pulses);
   $display("PASS CPU + C + UART: arranque, 3 paquetes, OUT=01/81/00"); $finish;

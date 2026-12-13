@@ -1,5 +1,9 @@
 # Mouse PS/2 con FemtoRV en Tang Primer 25K
 
+La **Tang Primer 25K a 50 MHz** es la plataforma principal de integración con FemtoRV y KUBIX. La **Tang Nano 20K a 27 MHz** se utilizó durante el desarrollo para probar físicamente el controlador. Sus seis LED permitieron observar movimientos, rueda y clics en dos modos de prueba.
+
+La [ficha de integración](cores/PS2_20K_Stream/INTEGRACION_ESTADO.txt) resume el cableado y el arranque. Consulta el [mapa NES y el ejemplo de lectura](cores/PS2_20K_Stream/README.md#mapa-de-out) para interpretar la UART. La consola final utiliza `0x440000–0x44FFFF`. Las direcciones absolutas de esta guía corresponden al SoC de pruebas independiente.
+
 Desde la raíz del repositorio, entra en la carpeta de la placa. Se utiliza GNU Make, Python 3, Icarus Verilog con vvp y OSS CAD Suite 2026-07-24 (Yosys, nextpnr-himbaechel, gowin_pack y Verilator). La postsíntesis necesita g++ con soporte de corrutinas. Ajusta la ruta si instalaste la suite en otra ubicación.
 
 ```sh
@@ -17,6 +21,8 @@ export MOUSE_OPEN_BIN="$HOME/gitPackages/digital-logic-design-tools/oss-cad-suit
 | `make sim` | Ejecuta test y guarda `cores/PS2_20K_Stream/build/TOP_TB.vcd` |
 | `make sim_post_syn` | Verilator ejecuta el banco sobre la netlist GW5A de Yosys con E/S lógicas, sin retardos de ruta |
 | `make test_primer_25k_mouse` | SoC, firmware y UART con resultados 01, 81 y 00 en el modo predeterminado |
+
+Los bancos de TOP y MMIO incluyen `cores/PS2_20K_Stream/PRUEBAS/mouse_packets.vh`. Este archivo de cabecera Verilog contiene los estímulos y resultados esperados de la 25K. Debe acompañar a los bancos al copiar el proyecto. La versión de la Nano 20K tiene sus propios vectores.
 
 El banco del SoC comprueba la UART automáticamente. Los antiguos bancos genéricos sim_quark y sim_irq se sustituyen en este flujo por test_primer_25k_mouse. El [banco del núcleo](cores/PS2_20K_Stream/README.md) describe los casos de movimiento.
 
