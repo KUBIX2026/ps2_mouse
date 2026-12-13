@@ -1,3 +1,80 @@
+# Mouse PS/2 en Tang Nano 20K
+
+La placa usa un GW2AR-LV18QN88C8/I7 a 27 MHz. Elige la prueba según lo que quieras observar.
+
+| Prueba | Diseño cargado | Cómo se inicia | Resultado |
+|---|---|---|---|
+| Seis LED | `prueba_tang` | Al terminar el barrido de encendido | Indicadores de dirección, rueda y botones |
+| FemtoRV y UART | `soc_mouse_tang_nano_20k` | El programa C escribe `INIT` | Líneas `OUT=xx` en el terminal |
+
+Ambos montajes usan el pin 73 para CLK del mouse, 74 para DATA y GND común. Las líneas PS/2 requieren pull-ups externos a 3,3 V. S1 (pin 88) reinicia la prueba.
+
+## Preparar el entorno
+
+Desde la raíz del repositorio, ejecuta los comandos en Bash. Adapta la ruta de OSS CAD Suite a tu instalación.
+
+```sh
+cd test_peripherals/rtl
+export MOUSE_OPEN_BIN="$HOME/gitPackages/digital-logic-design-tools/oss-cad-suite-2026-07-24/bin"
+export PATH="$MOUSE_OPEN_BIN:$PATH"
+```
+
+Se usan GNU Make, Python 3, Icarus Verilog y vvp para RTL. La suite incluye Yosys, nextpnr-himbaechel, gowin_pack y Verilator. La postsíntesis requiere g++ con soporte de corrutinas. Para el programa C instala la cadena de herramientas `riscv64-unknown-elf`. La carga en placa usa openFPGALoader.
+
+## Simular a 27 MHz
+
+Ejecuta estos objetivos desde `test_peripherals/rtl`. Puedes usarlos sin conectar la placa.
+
+| Comando | Qué comprueba |
+|---|---|
+| `make test` | Controlador PS/2 con 17 paquetes y pulsos DONE de 30 ciclos |
+| `make test_mmio` | Lectura de OUT y DONE en el periférico |
+| `make test_ps2_mouse` | Ejecuta los dos bancos anteriores |
+| `make sim` | Genera `cores/PS2_20K_Stream/build/TOP_TB.vcd` para GTKWave |
+| `make sim_post_syn` | Simulación funcional de la netlist de TOP tras la síntesis, sin retardos de ruta |
+| `make test_mouse_soc` | Selección del periférico, INIT, OUT y DONE en el bus del SoC |
+| `make test_mouse_cpu` | Firmware en FemtoRV y UART con la secuencia 01, 81, 00 |
+| `make test_mouse_board` | Reset de encendido, botón S1 y estado inicial de las líneas |
+
+Los vectores compartidos están en [PRUEBAS/mouse_packets.vh](cores/PS2_20K_Stream/PRUEBAS/mouse_packets.vh). Un banco correcto termina con `PASS` y devuelve código cero.
+
+## Prueba física con LED
+
+Desde `test_peripherals/rtl`, elige uno de los dos modos para cargarlo en SRAM.
+
+```sh
+make -C cores/PS2_20K_Stream prog LED_MODE=0
+# Para la segunda prueba, cambia la distribución de los LED
+make -C cores/PS2_20K_Stream prog LED_MODE=1
+```
+
+Cada carga sustituye el diseño anterior. Observa el barrido inicial de un segundo. En el modo 0 prueba ambos sentidos de X, Y y rueda. En el modo 1 prueba los dos clics, X y rueda. Cada indicador permanece encendido unos 150 ms. Consulta la [asignación de cada LED](cores/PS2_20K_Stream/README.md#prueba-con-led).
+
+## SoC con FemtoRV y UART
+
+Desde `test_peripherals/rtl`, elige la etapa deseada. El objetivo de carga también genera el bitstream.
+
+```sh
+make synth_ps2_mouse                 # Síntesis del periférico aislado
+make synth_tang_nano_20k_mouse       # Síntesis del SoC
+make build_tang_nano_20k_mouse       # Generar el archivo .fs
+make configure_tang_nano_20k_mouse   # Cargar en SRAM
+```
+
+El flujo prepara el RTL con `prepare_soc_sources.py`, compila [test_mouse.c](../firmware/c/test_mouse.c) con la biblioteca FemtoRV y genera `firmware.hex`. Conserva la primera imagen anterior en `build/nano20k_mouse/firmware.before_mouse.hex`. Yosys sintetiza el SoC, nextpnr aplica [los pines](mouse_tang_nano_20k.cst) y [el reloj](mouse_tang_nano_20k.sdc), y gowin_pack produce `build/nano20k_mouse/soc_mouse_tang_nano_20k.fs`.
+
+Abre la UART a **57600 8N1**, pulsa y suelta S1. Usa el modo predeterminado del firmware (`MOUSE_REPORT_EVERY=0`). Con el mouse quieto, pulsa el botón izquierdo y suéltalo. Las dos líneas correspondientes son
+
+```text
+OUT=01
+OUT=00
+```
+
+Para reproducir la prueba de CPU, mantén el clic y genera un desplazamiento X positivo superior a 80 en un paquete antes de soltar. La combinación da `OUT=81`. Consulta el [mapa MMIO](cores/PS2_20K_Stream/README.md#registros-del-soc).
+
+<details>
+<summary>Referencia adicional de herramientas Gowin y otros ejemplos de placa</summary>
+
 # Herramientas abiertas para FPGA Gowin en Linux
 
 Este tutorial instala **Yosys + nextpnr-himbaechel + Apycula + openFPGALoader** para construir y cargar diseños Verilog en FPGA Gowin. No requiere Gowin IDE, `gw_sh` ni una licencia del fabricante.
@@ -302,3 +379,5 @@ El target usa `openFPGALoader --cable ft232RL --pins TXD:CTS:DTR:RXD --write-sra
 - [openFPGALoader: FT232R en bitbang](https://trabucayre.github.io/openFPGALoader/guide/advanced.html).
 
 Revisión del tutorial: 2026-10-13. Versiones y opciones contrastadas con las herramientas y fuentes locales. **No se ejecutó una instalación limpia completa para validar todos los pasos del tutorial.** La compilación/colocación del SoC EQ144 se comprobó durante la preparación; eso no implica validación de programación, revisión física del chip ni funcionamiento del SoC en hardware.
+
+</details>

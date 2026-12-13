@@ -1,10 +1,10 @@
+# Mouse PS/2 para la Tang Nano 20K
 
+La **Tang Nano 20K a 27 MHz** es la placa de referencia de esta guía. Durante las pruebas físicas usamos sus seis LED para observar desplazamientos, rueda y clics. Con el SoC FemtoRV, el mismo controlador entrega un byte de acciones al juego y el firmware muestra los cambios por UART.
 
-#  Interfaz de Mouse PS/2
-
-La **Tang Primer 25K a 50 MHz** es la plataforma principal de integración con FemtoRV y KUBIX. La **Tang Nano 20K a 27 MHz** se utilizó durante el desarrollo para probar físicamente el controlador. Sus seis LED permitieron observar movimientos, rueda y clics en dos modos de prueba.
-
-[Compilación y pruebas en la Primer 25K](test_peripherals/rtl_primer_25k/Readme.md) · [Registros y lectura desde el juego](test_peripherals/rtl_primer_25k/cores/PS2_20K_Stream/README.md)
+- [Simular, compilar y cargar en la Nano 20K](test_peripherals/rtl/Readme.md)
+- [Prueba con los seis LED](test_peripherals/rtl/cores/PS2_20K_Stream/README.md#prueba-con-led)
+- [Registros del mouse y lectura desde C](test_peripherals/rtl/cores/PS2_20K_Stream/README.md#registros-del-soc)
 
 ## Índice
 
@@ -71,10 +71,10 @@ El objetivo es utilizar un mouse PS/2 como periférico de entrada para una conso
 
 ##  Conexiones
 
-La comunicación PS/2 utiliza dos señales principales:
+En la Nano 20K, conecta el reloj PS/2 al pin **73**, los datos al **74** y comparte GND. Ambos pines usan LVCMOS33 con resistencias de polarización externas a 3,3 V.
 
 - **Clock:** señal de reloj.
-- **Data:** transmisión de datos de 12 bits.
+- **Data:** línea bidireccional. Cada trama del mouse contiene 11 bits (inicio, ocho datos, paridad y parada).
 
 <img src="imagenes/cajanegra.png" width="1000" alt="Conexiones del dispositivo ps/2">
 
@@ -324,34 +324,17 @@ En este proyecto, el sistema debe realizar:
 4. Extraer los valores de X, Y y Z.
 5. Convertir estos datos como entradas para la consola.
 
-#### Consideraciones generales
+### Funcionamiento en la Nano 20K
 
-Para el procedimiento de este proyecto, se llevara a cabo el diseño de un sistema mas simplificado, a comparacion de las planteacion inicial del controlador ps/2.
+El botón S1 reinicia el sistema. En la prueba con LED, el adaptador activa `PS2_INIT` al terminar el barrido inicial. En el SoC, el programa en C escribe el registro `INIT`. A partir de esa señal, el controlador espera unos 20 ms antes del primer comando.
 
-##### Verificaciones en setup y recepcion/envio
-
-El ambiente donde se va a aplicar este controlador, es un lugar muy poco propenso a ruido de señal y errores varios, en lo que se decide principalmente recortar todos los procesos de confirmacion del mouse, en lo que se decide llevar el set-up sin verificacion alguna, teniendo la seguridad de que no habra algun problema en ese mismo procedimiento. Esto incluye tambien las verificaciones de paridad.
-
-El unico metodo que se va a establecer ante algun error en el sistema sera el reset, el cual conllevara a un reinicio total de todo el procedimiento, partiendo nuevamente desde el setup.
-
-
-##### Ajustes del dispositivo
-
-No se haran ajustes de escala ni muestreo al dispositivo, entonces tampoco sera contemplado en el proceso de setup.
-
-#### Planteamiento General
-
-El controlador conllevara principalmente 3 bloques, los cuales son:
-
-* RECEPCION O LECTURA (RX)
-* TRANSMISION O ESCRITURA (TX)
-* CONVERTIDOR MOUSE A NES (MOStoNES)
-
-Donde se busca enviar desde un bloque de memoria de forma secuencial los comandos al bloque (TX), el cual al activarse realizara su respectivo envio al mouse. Despues sel set-up inicial, se activara de forma perpetua la recepcion de datos (RX), la cual debera llevar un proceso secuencial donde se deben leer los 4 bytes, los cuales seran convertidos a nuestra salida.
+1. **Escritura (TX).** El controlador recorre la memoria de comandos. Envía `FF` y la secuencia `F3 C8 F3 64 F3 50` para activar IntelliMouse. Después envía `F2` para solicitar el identificador y `F4` para habilitar los reportes automáticos.
+2. **Lectura (RX).** Durante la configuración, la máquina principal avanza al recibir `RX_DONE` por cada trama esperada. En modo Stream, el mouse inicia los reportes. Cada paquete contiene cuatro bytes en este orden — estado, X, Y y rueda.
+3. **Conversión (MOStoNES).** Cada byte se carga en su turno. Al completar el paquete, el controlador señala `PS2_DONE` durante 30 ciclos (aproximadamente 1,11 µs) y se prepara para recibir el siguiente.
 
 #### Conversión del mouse a controles NES
 
-En la Primer 25K, MOStoNES evalúa cada paquete por separado. Para X e Y activa la dirección cuando la magnitud del eje supera 50. Para la rueda usa el signo del desplazamiento cuando es distinto de cero. Los clics se leen del primer byte.
+En la Nano 20K, MOStoNES evalúa cada paquete por separado. Para X e Y activa la dirección cuando la magnitud del eje supera 80. Por ejemplo, X = +80 deja el bit de derecha en cero y X = +81 lo activa. Para la rueda usa el signo del desplazamiento cuando es distinto de cero. Los clics se leen del primer byte.
 
 El byte `OUT` sigue la [sección 7 de nes_controller](https://github.com/KUBIX2026/nes_controller#7-interfaz-con-la-cpu). Cada bit activo vale 1 y se pueden combinar acciones. Por ejemplo, derecha y clic izquierdo producen `0x81`.
 
@@ -409,11 +392,9 @@ La columna de entrada indica el gesto previsto para el juego. La sección 7 defi
 
 En la implementación final de KUBIX, el mouse ocupa `0x440000–0x44FFFF`. El SoC de pruebas de este repositorio usa `0x00490000` como base para simulación y pruebas independientes.
 
-En la Primer 25K, `OUT` conserva el último paquete completo y el contador registra cuántos llegaron. El juego puede detectar un movimiento repetido aunque el byte sea idéntico. Consulta el [ejemplo de lectura](test_peripherals/rtl_primer_25k/cores/PS2_20K_Stream/README.md#lectura-desde-el-juego).
+En la Nano 20K, el registro `OUT` conserva el último paquete completo. El programa [test_mouse.c](test_peripherals/firmware/c/test_mouse.c) consulta ese byte e imprime los cambios por UART a 57600 8N1. Un clic izquierdo sin movimiento produce `OUT=01` y soltarlo produce `OUT=00`. Consulta el [mapa de registros](test_peripherals/rtl/cores/PS2_20K_Stream/README.md#registros-del-soc).
 
-
-
-
+La [guía de la Tang Primer 25K](test_peripherals/rtl_primer_25k/Readme.md) documenta la variante de 50 MHz por separado.
 
 ##  Referencias
 
