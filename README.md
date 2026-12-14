@@ -380,17 +380,21 @@ La columna de entrada indica el gesto previsto para el juego. La sección 7 defi
 <img src="imagenes/flujoMOStoNES.svg" width="400" alt="Funcionamiento de la escritura de datos en el proyecto">
 <img src="Diagramas/DiagramadeBloquesMOStoNES.drawio.svg" width="600" alt="Bloques del controlador de la escritura de datos">
 
-### Diagrama de estado del módulo de Escritura
+### Diagrama de estados del módulo de Escritura
 
-<img src="Diagramas/Diagrama de Estados - ESCRITURA.svg" width="800" alt="Diagrama de estado del módulo de Escritura">
+<img src="Diagramas/Diagrama de Estados - ESCRITURA.svg" width="800" alt="Diagrama de estados del módulo de Escritura">
 
-### Diagrama de estado del módulo de Lectura
+### Diagrama de estados del módulo de Lectura
 
-<img src="Diagramas/Diagrama de Estados - LECTURA.svg" width="800" alt="Diagrama de estado del módulo de Lectura">
+<img src="Diagramas/Diagrama de Estados - LECTURA.svg" width="800" alt="Diagrama de estados del módulo de Lectura">
 
-### Diagrama de estado del módulo MOStoNES
+### Diagrama de estados del módulo MOStoNES
 
-<img src="Diagramas/Diagrama de Estados - MOStoNES.svg" width="800" alt="Diagrama de estado del módulo MOStoNES">
+<img src="Diagramas/Diagrama de Estados - MOStoNES.svg" width="800" alt="Diagrama de estados del módulo MOStoNES">
+
+### Diagrama de estados General
+
+<img src="Diagramas/Diagrama de Estados - GENERAL.svg" width="800" alt="Diagrama de estados General">
 
 ### Periferico para el procesador 
 
