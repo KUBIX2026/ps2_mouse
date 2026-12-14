@@ -388,6 +388,10 @@ La columna de entrada indica el gesto previsto para el juego. La sección 7 defi
 
 <img src="Diagramas/Diagrama de Estados - LECTURA.svg" width="800" alt="Diagrama de estado del módulo de Lectura">
 
+### Diagrama de estado del módulo MOStoNES
+
+<img src="Diagramas/Diagrama de Estados - MOStoNES.svg" width="800" alt="Diagrama de estado del módulo MOStoNES">
+
 ### Periferico para el procesador 
 
 En la implementación final de KUBIX, el mouse ocupa `0x440000–0x44FFFF`. El SoC de pruebas de este repositorio usa `0x00490000` como base para simulación y pruebas independientes.
