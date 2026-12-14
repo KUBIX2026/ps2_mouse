@@ -355,7 +355,7 @@ La columna de entrada indica el gesto previsto para el juego. La sección 7 defi
 
 ### Funcionamiento General del controlador PS/2 para el mouse.
 
-<img src="imagenes/ps2.svg" width="600" alt="Funcionamiento del setup del raton en el proyecto">
+<img src="imagenes/ps2mousebloquegeneral.drawio.svg" width="600" alt="Funcionamiento del setup del raton en el proyecto">
 
 ### Funcionamiento del setup del mouse PS/2.
 
